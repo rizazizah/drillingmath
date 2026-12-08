@@ -12,7 +12,25 @@
 <section id="auth" class="card"><h2>Selamat datang!</h2><p class="muted">Orang tua/wali, masuk atau buat akun untuk menyimpan progres belajar anak.</p><div class="grid"><div><label>Email orang tua/wali</label><input id="email" type="email" autocomplete="email" placeholder="nama@email.com"><label>Kata sandi</label><input id="password" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter"><div class="row" style="margin-top:14px"><button id="signup">Buat akun</button><button class="secondary" id="login">Masuk</button></div></div><div class="notice"><b>Privasi anak</b><p style="margin-bottom:0">Gunakan nama panggilan saja. Jangan masukkan nama lengkap, alamat, sekolah, tanggal lahir, atau informasi pribadi anak.</p></div></div><p id="authMsg" class="muted" role="status"></p></section>
 <section id="app" class="hidden">
 <div class="row no-print" style="justify-content:space-between;margin:14px 0"><div><b id="welcome">Halo!</b><div class="muted" id="accountEmail"></div></div><button class="secondary" id="logout">Keluar</button></div>
-<div id="profileSetup" class="card hidden"><h2>Profil belajar</h2><p class="muted">Masukkan nama panggilan anak, bukan nama lengkap.</p><label>Nama panggilan</label><input id="childName" maxlength="24" placeholder="Contoh: Bintang"><button id="saveProfile" style="margin-top:12px">Simpan profil</button><p id="profileMsg" class="muted"></p></div>
+
+<div id="profileManager" class="card hidden">
+  <h2>Profil Anak</h2>
+  <label>Pilih anak yang akan belajar</label>
+  <select id="profileSelect"></select>
+  <button id="addChildBtn" class="secondary" style="margin-top:12px">
+    + Tambah Anak
+  </button>
+</div>
+
+<div id="profileSetup" class="card hidden">
+  <h2>Tambah Profil Anak</h2>
+  <p class="muted">Gunakan nama panggilan anak saja.</p>
+  <label>Nama panggilan</label>
+  <input id="childName" maxlength="24" placeholder="Contoh: Bintang">
+  <button id="saveProfile" style="margin-top:12px">Simpan profil</button>
+  <button id="cancelProfile" class="secondary" style="margin-top:12px">Batal</button>
+  <p id="profileMsg" class="muted"></p>
+</div>
 <div id="mainApp" class="hidden">
 <div class="grid" id="dashboard"><div class="card"><div class="muted">Lembar lulus</div><div class="stat" id="passedCount">0/100</div><div class="progress"><i id="progressBar"></i></div></div><div class="card"><div class="muted">Rata-rata nilai terbaik</div><div class="stat" id="averageScore">—</div><div class="muted">Dari lembar yang sudah dikerjakan</div></div><div class="card"><div class="muted">Target kelulusan</div><div class="stat">36/40</div><div class="muted">Minimal 90% benar</div></div></div>
 <div class="tabs no-print"><button class="active" data-tab="practice">Mulai belajar</button><button data-tab="history">Riwayat belajar</button><button data-tab="guide">Panduan orang tua</button></div>
@@ -26,7 +44,7 @@ const SUPABASE_URL='https://ompbokhwjxnunzbyqsso.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_UHf7E96lDuFQrvP9D4E5LA_5_RM8pHh';
 const configured=SUPABASE_URL.startsWith('https://')&&!SUPABASE_PUBLISHABLE_KEY.includes('GANTI_');
 const db=configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
-const $=id=>document.getElementById(id);let user=null,profile=null,currentQuestions=[],attempt=0;
+const $=id=>document.getElementById(id);let user=null,profile=null,profiles=[],currentQuestions=[],attempt=0;
 const topics=['Penjumlahan dasar','Pengurangan dasar','Penjumlahan dua angka','Pengurangan dua angka','Penjumlahan tiga angka','Pengurangan tiga angka','Perkalian 1–5','Perkalian 6–10','Pembagian dasar','Operasi hitung campuran'];
 for(let i=1;i<=10;i++)$('level').add(new Option('Level '+i+' — '+topics[i-1],i));for(let i=1;i<=10;i++)$('sheet').add(new Option('Lembar '+i,i));
 function msg(el,t){$(el).textContent=t}function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
@@ -47,12 +65,13 @@ $('sheet').onchange=render;$('level').onchange=()=>{render();};$('newSheet').onc
 $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEach((q,i)=>{let el=$('ans'+i),v=el.value.trim();if(v!==''){answered++;if(Number(v)===q.answer)correct++;}});let passed=correct>=36;msg('result',`Hasil: ${correct}/40 benar. ${passed?'Hebat! Lembar ini lulus. 🎉':'Ayo berlatih lagi. Target lulus 36 jawaban benar.'} (${answered}/40 terisi)`);$('retryBtn').classList.remove('hidden');if(user&&profile){const L=+$('level').value,S=+$('sheet').value;const {data:old}=await db.from('worksheet_progress').select('score').eq('student_id',profile.id).eq('level',L).eq('sheet',S).maybeSingle();const best=Math.max(correct,old?.score||0);const {error}=await db.from('worksheet_progress').upsert({user_id:user.id,student_id:profile.id,level:L,sheet:S,score:best,passed:best>=36,updated_at:new Date().toISOString()},{onConflict:'student_id,level,sheet'});if(error)msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);await refresh();}};
 async function refresh(){if(!user)return;const {data}=await db.from('worksheet_progress').select('*').eq('student_id',profile.id).order('level').order('sheet');const rows=data||[],passed=rows.filter(x=>x.passed).length;const avg=rows.length?Math.round(rows.reduce((s,x)=>s+x.score,0)/rows.length):null;$('passedCount').textContent=passed+'/100';$('progressBar').style.width=passed+'%';$('averageScore').textContent=avg===null?'—':avg+'/40';$('historyList').innerHTML=rows.length?rows.map(x=>`<p>Level ${x.level}, Lembar ${x.sheet}: <b>${x.score}/40</b> · ${x.passed?'Lulus':'Belum lulus'}</p>`).join(''):'Belum ada latihan tersimpan.';}
 
-async function loadProfile(){
+
+async function loadProfile(selectedId=null){
   const {data,error}=await db
     .from('student_profiles')
     .select('*')
     .eq('user_id',user.id)
-    .maybeSingle();
+    .order('created_at');
 
   if(error){
     $('profileSetup').classList.remove('hidden');
@@ -61,20 +80,76 @@ async function loadProfile(){
     return;
   }
 
-  profile=data;
+  profiles=data||[];
 
-  if(!profile){
+  if(profiles.length===0){
+    $('profileManager').classList.add('hidden');
     $('profileSetup').classList.remove('hidden');
     $('mainApp').classList.add('hidden');
-  }else{
-    $('profileSetup').classList.add('hidden');
-    $('mainApp').classList.remove('hidden');
-    $('welcome').textContent='Halo, '+profile.nickname+'! 🌟';
-    await refresh();
+    return;
   }
+
+  $('profileSetup').classList.add('hidden');
+  $('profileManager').classList.remove('hidden');
+
+  const select=$('profileSelect');
+  select.innerHTML='';
+
+  profiles.forEach(p=>{
+    select.add(new Option(p.nickname,p.id));
+  });
+
+  const chosen=profiles.find(p=>p.id===selectedId);
+  profile=chosen||profiles[0];
+  select.value=profile.id;
+
+  $('mainApp').classList.remove('hidden');
+  $('welcome').textContent='Halo, '+profile.nickname+'! 🌟';
+
+  await refresh();
 }
-$('saveProfile').onclick=async()=>{const nickname=$('childName').value.trim();if(!nickname){msg('profileMsg','Isi nama panggilan terlebih dahulu.');return;}const {data,error}=await db.from('student_profiles').insert({user_id:user.id,nickname}).select().single();if(error){msg('profileMsg',error.message);return;}profile=data;await loadProfile();};
-async function showSession(session){user=session?.user||null;$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user){$('accountEmail').textContent=user.email||'';await loadProfile();}}
+
+$('profileSelect').onchange=async()=>{
+  profile=profiles.find(p=>p.id===$('profileSelect').value);
+  if(!profile)return;
+  $('welcome').textContent='Halo, '+profile.nickname+'! 🌟';
+  await refresh();
+};
+
+$('addChildBtn').onclick=()=>{
+  $('childName').value='';
+  msg('profileMsg','');
+  $('profileSetup').classList.remove('hidden');
+};
+
+$('cancelProfile').onclick=()=>{
+  $('profileSetup').classList.add('hidden');
+};
+
+$('saveProfile').onclick=async()=>{
+  const nickname=$('childName').value.trim();
+
+  if(!nickname){
+    msg('profileMsg','Isi nama panggilan terlebih dahulu.');
+    return;
+  }
+
+  const {data,error}=await db
+    .from('student_profiles')
+    .insert({user_id:user.id,nickname})
+    .select()
+    .single();
+
+  if(error){
+    msg('profileMsg','Gagal menyimpan: '+error.message);
+    return;
+  }
+
+  await loadProfile(data.id);
+};
+
+ 
+ async function showSession(session){user=session?.user||null;$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user){$('accountEmail').textContent=user.email||'';await loadProfile();}}
 if(!configured){msg('authMsg','Website siap dikonfigurasi. Hubungkan project Supabase terlebih dahulu dengan mengisi URL dan anon public key pada file index.html.');$('signup').disabled=true;$('login').disabled=true;}else{db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_e,s)=>showSession(s));}
 $('signup').onclick=async()=>{if(!configured)return;const email=$('email').value.trim(),password=$('password').value;if(password.length<6){msg('authMsg','Kata sandi minimal 6 karakter.');return;}const {error}=await db.auth.signUp({email,password});msg('authMsg',error?error.message:'Pendaftaran berhasil. Periksa email jika konfirmasi diminta.');};
 $('login').onclick=async()=>{if(!configured)return;const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});msg('authMsg',error?error.message:'Berhasil masuk.');};$('logout').onclick=async()=>{await db.auth.signOut();};
