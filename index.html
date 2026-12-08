@@ -403,83 +403,556 @@ function makeQuestion(L,S,i){
   }
 
   // ==========================================
-  // LEVEL 3 — PENJUMLAHAN DUA ANGKA
-  // ==========================================
+
+  // LEVEL 3
+  // Penjumlahan dua digit (maksimal 99)
+  // Bertahap: 2, 3, dan 4 bilangan
+
   else if(L===3){
 
-    const ranges=[
-      [10,30],[10,50],[10,60],[10,70],
-      [10,80],[10,99],[10,99],[10,99],
-      [10,99],[10,99]
-    ];
+    let values=[];
+    let min=10;
+    let max=99;
 
-    const [min,max]=ranges[S-1];
-    const [minCarry,maxCarry]=difficulty(S,2);
+    // Membuat pasangan bilangan tanpa menyimpan
+    function addNoCarry(digits){
+      let result=0;
+      let place=1;
 
-    [a,b]=additionPair(min,max,minCarry,maxCarry);
+      for(let k=0;k<digits;k++){
+        const digit=rand(0,9);
+        result+=digit*place;
+        place*=10;
+      }
+      return result;
+    }
+
+    // Lembar 1: Dua bilangan tanpa menyimpan
+    if(S===1){
+      const a=rand(10,40);
+      const b=rand(10,Math.min(99-a,59));
+
+      values=[a,b];
+      while(values[0]%10+values[1]%10>9){
+        values[1]=rand(10,Math.min(99-a,59));
+      }
+      while(Math.floor(values[0]/10)+Math.floor(values[1]/10)>9){
+        values[0]=rand(10,40);
+        values[1]=rand(10,Math.min(99-values[0],59));
+      }
+    }
+
+    // Lembar 2: Dua bilangan dengan menyimpan satu kali
+    else if(S===2){
+      let x,y;
+      do{
+        x=rand(10,79);
+        y=rand(10,99-x);
+      }while(
+        (x%10+y%10<10) ||
+        (Math.floor(x/10)+Math.floor(y/10)>9)
+      );
+      values=[x,y];
+    }
+
+    // Lembar 3: Dua bilangan dengan menyimpan lebih dari sekali
+    else if(S===3){
+      let x,y;
+      do{
+        x=rand(20,89);
+        y=rand(10,99-x);
+      }while(
+        (x%10+y%10<10) ||
+        (Math.floor(x/10)+Math.floor(y/10)+1<10)
+      );
+      values=[x,y];
+    }
+
+    // Lembar 4: Tiga bilangan tanpa menyimpan
+    else if(S===4){
+      let x,y,z;
+      do{
+        x=rand(10,30);
+        y=rand(10,30);
+        z=rand(10,30);
+      }while(
+        x+y+z>99 ||
+        x%10+y%10+z%10>9 ||
+        Math.floor(x/10)+Math.floor(y/10)+Math.floor(z/10)>9
+      );
+      values=[x,y,z];
+    }
+
+    // Lembar 5: Tiga bilangan dengan menyimpan
+    else if(S===5){
+      let x,y,z;
+      do{
+        x=rand(15,50);
+        y=rand(15,50);
+        z=rand(10,40);
+      }while(
+        x+y+z>99 ||
+        (x%10+y%10+z%10<10)
+      );
+      values=[x,y,z];
+    }
+
+    // Lembar 6: Tiga bilangan, variasi menyimpan
+    else if(S===6){
+      let x,y,z;
+      do{
+        x=rand(10,50);
+        y=rand(10,50);
+        z=rand(10,50);
+      }while(x+y+z>99);
+      values=[x,y,z];
+    }
+
+    // Lembar 7: Empat bilangan tanpa menyimpan
+    else if(S===7){
+      let x,y,z,w;
+      do{
+        x=rand(10,20);
+        y=rand(10,20);
+        z=rand(10,20);
+        w=rand(10,20);
+      }while(
+        x+y+z+w>99 ||
+        x%10+y%10+z%10+w%10>9
+      );
+      values=[x,y,z,w];
+    }
+
+    // Lembar 8: Empat bilangan dengan menyimpan
+    else if(S===8){
+      let x,y,z,w;
+      do{
+        x=rand(10,30);
+        y=rand(10,30);
+        z=rand(10,30);
+        w=rand(10,30);
+      }while(x+y+z+w>99);
+      values=[x,y,z,w];
+    }
+
+    // Lembar 9: Campuran
+    else{
+      const n=rand(2,4);
+      let total=0;
+      do{
+        values=Array.from({length:n},()=>rand(10,30));
+        total=values.reduce((s,v)=>s+v,0);
+      }while(total>99);
+    }
 
     op='+';
-    ans=a+b;
+    ans=values.reduce((s,v)=>s+v,0);
+    txt=values.join(' + ')+' =';
   }
 
   // ==========================================
-  // LEVEL 4 — PENGURANGAN DUA ANGKA
-  // ==========================================
+
+  // LEVEL 4
+  // Pengurangan dua digit (maksimal 99)
+  // Bertahap: 2, 3, dan 4 bilangan
+
   else if(L===4){
 
-    const ranges=[
-      [20,50],[20,70],[20,99],[20,99],
-      [20,99],[20,99],[20,99],[20,99],
-      [10,99],[10,99]
-    ];
+    let values=[];
 
-    const [min,max]=ranges[S-1];
-    const [minBorrow,maxBorrow]=difficulty(S,2);
+    // Lembar 1: Dua bilangan tanpa meminjam
+    if(S===1){
+      const a=rand(30,99);
+      const b=rand(10,Math.min(50,a-10));
 
-    [a,b]=subtractionPair(min,max,minBorrow,maxBorrow);
+      const tensA=Math.floor(a/10);
+      const tensB=Math.floor(b/10);
+
+      let x=a,y=b;
+      while(
+        x%10<y%10 ||
+        Math.floor(x/10)<Math.floor(y/10)
+      ){
+        x=rand(30,99);
+        y=rand(10,Math.min(50,x-10));
+      }
+      values=[x,y];
+    }
+
+    // Lembar 2: Dua bilangan, meminjam satu kali
+    else if(S===2){
+      let a,b;
+      do{
+        a=rand(30,99);
+        b=rand(10,a-1);
+      }while(
+        a%10>=b%10 ||
+        Math.floor(a/10)<=Math.floor(b/10)
+      );
+      values=[a,b];
+    }
+
+    // Lembar 3: Dua bilangan, meminjam lebih dari sekali
+    else if(S===3){
+      let a,b;
+      do{
+        a=rand(20,99);
+        b=rand(10,a-1);
+      }while(
+        a%10>=b%10 ||
+        Math.floor(a/10)>=Math.floor(b/10)
+      );
+      values=[a,b];
+    }
+
+    // Lembar 4: Tiga bilangan tanpa meminjam
+    else if(S===4){
+      let a,b,c;
+      do{
+        a=rand(70,99);
+        b=rand(10,20);
+        c=rand(1,10);
+      }while(
+        a-b-c<10 ||
+        a%10<b%10+c%10 ||
+        Math.floor(a/10)<Math.floor(b/10)+Math.floor(c/10)
+      );
+      values=[a,b,c];
+    }
+
+    // Lembar 5: Tiga bilangan dengan meminjam
+    else if(S===5){
+      let a,b,c;
+      do{
+        a=rand(70,99);
+        b=rand(10,30);
+        c=rand(1,20);
+      }while(a-b-c<0);
+      values=[a,b,c];
+    }
+
+    // Lembar 6: Tiga bilangan, variasi meminjam
+    else if(S===6){
+      let a,b,c;
+      do{
+        a=rand(70,99);
+        b=rand(10,30);
+        c=rand(1,20);
+      }while(a-b-c<0);
+      values=[a,b,c];
+    }
+
+    // Lembar 7: Empat bilangan tanpa meminjam
+    else if(S===7){
+      let a,b,c,d;
+      do{
+        a=rand(80,99);
+        b=rand(10,15);
+        c=rand(5,10);
+        d=rand(1,5);
+      }while(
+        a-b-c-d<10 ||
+        a%10<b%10+c%10+d%10 ||
+        Math.floor(a/10)<Math.floor(b/10)+Math.floor(c/10)+Math.floor(d/10)
+      );
+      values=[a,b,c,d];
+    }
+
+    // Lembar 8: Empat bilangan dengan variasi meminjam
+    else if(S===8){
+      let a,b,c,d;
+      do{
+        a=rand(80,99);
+        b=rand(10,20);
+        c=rand(5,15);
+        d=rand(1,10);
+      }while(a-b-c-d<0);
+      values=[a,b,c,d];
+    }
+
+    // Lembar 9: Campuran seluruh pola
+    else{
+      const n=rand(2,4);
+      let a=rand(70,99);
+      values=[a];
+
+      for(let k=1;k<n;k++){
+        const remaining=values.reduce((s,v)=>s+v,0);
+        const maxSubtract=Math.max(1,Math.floor((a-1)/(n-1)));
+        values.push(rand(1,maxSubtract));
+      }
+    }
 
     op='−';
-    ans=a-b;
+    ans=values[0];
+
+    for(let k=1;k<values.length;k++){
+      ans-=values[k];
+    }
+
+    txt=values.join(' − ')+' =';
   }
 
   // ==========================================
-  // LEVEL 5 — PENJUMLAHAN BILANGAN TIGA ANGKA
-  // ==========================================
+
+  // LEVEL 5
+  // Penjumlahan tiga digit (maksimal 999)
+
   else if(L===5){
 
-    const ranges=[
-      [100,300],[100,500],[100,600],
-      [100,700],[100,800],[100,999],
-      [100,999],[100,999],[100,999],[100,999]
-    ];
+    let values=[];
 
-    const [min,max]=ranges[S-1];
-    const [minCarry,maxCarry]=difficulty(S,3);
+    // Lembar 1: Dua bilangan tanpa menyimpan
+    if(S===1){
+      let a,b;
+      do{
+        a=rand(100,400);
+        b=rand(100,Math.min(500,999-a));
+      }while(
+        a%10+b%10>9 ||
+        Math.floor(a/10)%10+Math.floor(b/10)%10>9 ||
+        Math.floor(a/100)+Math.floor(b/100)>9
+      );
+      values=[a,b];
+    }
 
-    [a,b]=additionPair(min,max,minCarry,maxCarry);
+    // Lembar 2: Dua bilangan, menyimpan satu kali
+    else if(S===2){
+      let a,b;
+      do{
+        a=rand(100,700);
+        b=rand(100,999-a);
+      }while(
+        a%10+b%10<10 ||
+        Math.floor(a/10)%10+Math.floor(b/10)%10>9
+      );
+      values=[a,b];
+    }
+
+    // Lembar 3: Dua bilangan, menyimpan lebih dari sekali
+    else if(S===3){
+      let a,b;
+      do{
+        a=rand(100,700);
+        b=rand(100,999-a);
+      }while(
+        a%10+b%10<10 ||
+        Math.floor(a/10)%10+Math.floor(b/10)%10<10
+      );
+      values=[a,b];
+    }
+
+    // Lembar 4: Tiga bilangan tanpa menyimpan
+    else if(S===4){
+      let a,b,c;
+      do{
+        a=rand(100,200);
+        b=rand(100,200);
+        c=rand(100,200);
+      }while(
+        a+b+c>999 ||
+        a%10+b%10+c%10>9 ||
+        Math.floor(a/10)%10+Math.floor(b/10)%10+Math.floor(c/10)%10>9
+      );
+      values=[a,b,c];
+    }
+
+    // Lembar 5: Tiga bilangan dengan menyimpan
+    else if(S===5){
+      let a,b,c;
+      do{
+        a=rand(150,300);
+        b=rand(100,300);
+        c=rand(100,300);
+      }while(a+b+c>999);
+      values=[a,b,c];
+    }
+
+    // Lembar 6: Tiga bilangan, variasi menyimpan
+    else if(S===6){
+      let a,b,c;
+      do{
+        a=rand(100,400);
+        b=rand(100,400);
+        c=rand(100,400);
+      }while(a+b+c>999);
+      values=[a,b,c];
+    }
+
+    // Lembar 7: Empat bilangan tanpa menyimpan
+    else if(S===7){
+      let a,b,c,d;
+      do{
+        a=rand(100,200);
+        b=rand(100,200);
+        c=rand(100,200);
+        d=rand(100,200);
+      }while(
+        a+b+c+d>999 ||
+        a%10+b%10+c%10+d%10>9
+      );
+      values=[a,b,c,d];
+    }
+
+    // Lembar 8: Empat bilangan dengan menyimpan
+    else if(S===8){
+      let a,b,c,d;
+      do{
+        a=rand(100,200);
+        b=rand(100,200);
+        c=rand(100,200);
+        d=rand(100,200);
+      }while(a+b+c+d>999);
+      values=[a,b,c,d];
+    }
+
+    // Lembar 9: Campuran
+    else{
+      const n=rand(2,4);
+      let max=999;
+      do{
+        values=Array.from({length:n},()=>rand(100,300));
+      }while(values.reduce((s,v)=>s+v,0)>max);
+    }
 
     op='+';
-    ans=a+b;
+    ans=values.reduce((s,v)=>s+v,0);
+    txt=values.join(' + ')+' =';
   }
 
   // ==========================================
-  // LEVEL 6 — PENGURANGAN BILANGAN TIGA ANGKA
-  // ==========================================
+
+  // LEVEL 6
+  // Pengurangan tiga digit (maksimal 999)
+
   else if(L===6){
 
-    const ranges=[
-      [200,500],[200,700],[200,999],
-      [200,999],[200,999],[200,999],
-      [200,999],[200,999],[100,999],[100,999]
-    ];
+    let values=[];
 
-    const [min,max]=ranges[S-1];
-    const [minBorrow,maxBorrow]=difficulty(S,3);
+    // Lembar 1: Dua bilangan tanpa meminjam
+    if(S===1){
+      let a,b;
+      do{
+        a=rand(300,999);
+        b=rand(100,a-100);
+      }while(
+        a%10<b%10 ||
+        Math.floor(a/10)%10<Math.floor(b/10)%10 ||
+        Math.floor(a/100)<Math.floor(b/100)
+      );
+      values=[a,b];
+    }
 
-    [a,b]=subtractionPair(min,max,minBorrow,maxBorrow);
+    // Lembar 2: Dua bilangan, meminjam satu kali
+    else if(S===2){
+      let a,b;
+      do{
+        a=rand(300,999);
+        b=rand(100,a-1);
+      }while(
+        a%10>=b%10 ||
+        Math.floor(a/10)%10<Math.floor(b/10)%10
+      );
+      values=[a,b];
+    }
+
+    // Lembar 3: Dua bilangan, meminjam lebih dari sekali
+    else if(S===3){
+      let a,b;
+      do{
+        a=rand(300,999);
+        b=rand(100,a-1);
+      }while(
+        a%10>=b%10 ||
+        Math.floor(a/10)%10>=Math.floor(b/10)%10
+      );
+      values=[a,b];
+    }
+
+    // Lembar 4: Tiga bilangan tanpa meminjam
+    else if(S===4){
+      let a,b,c;
+      do{
+        a=rand(700,999);
+        b=rand(100,200);
+        c=rand(10,50);
+      }while(
+        a-b-c<100 ||
+        a%10<b%10+c%10 ||
+        Math.floor(a/10)%10<Math.floor(b/10)%10+Math.floor(c/10)%10
+      );
+      values=[a,b,c];
+    }
+
+    // Lembar 5: Tiga bilangan dengan meminjam
+    else if(S===5){
+      let a,b,c;
+      do{
+        a=rand(700,999);
+        b=rand(100,300);
+        c=rand(10,100);
+      }while(a-b-c<0);
+      values=[a,b,c];
+    }
+
+    // Lembar 6: Tiga bilangan, variasi meminjam
+    else if(S===6){
+      let a,b,c;
+      do{
+        a=rand(700,999);
+        b=rand(100,300);
+        c=rand(10,100);
+      }while(a-b-c<0);
+      values=[a,b,c];
+    }
+
+    // Lembar 7: Empat bilangan tanpa meminjam
+    else if(S===7){
+      let a,b,c,d;
+      do{
+        a=rand(800,999);
+        b=rand(100,150);
+        c=rand(10,50);
+        d=rand(1,10);
+      }while(
+        a-b-c-d<100 ||
+        a%10<b%10+c%10+d%10
+      );
+      values=[a,b,c,d];
+    }
+
+    // Lembar 8: Empat bilangan dengan meminjam
+    else if(S===8){
+      let a,b,c,d;
+      do{
+        a=rand(800,999);
+        b=rand(100,200);
+        c=rand(10,100);
+        d=rand(1,50);
+      }while(a-b-c-d<0);
+      values=[a,b,c,d];
+    }
+
+    // Lembar 9: Campuran
+    else{
+      const n=rand(2,4);
+      const a=rand(700,999);
+      values=[a];
+
+      for(let k=1;k<n;k++){
+        const maxSubtract=Math.max(1,Math.floor((a-1)/(n-1)));
+        values.push(rand(1,maxSubtract));
+      }
+    }
 
     op='−';
-    ans=a-b;
+    ans=values[0];
+
+    for(let k=1;k<values.length;k++){
+      ans-=values[k];
+    }
+
+    txt=values.join(' − ')+' =';
   }
 
   // ==========================================
