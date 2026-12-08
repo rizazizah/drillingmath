@@ -264,11 +264,13 @@ function difficulty(S,maxPlaces){
 // PEMBENTUKAN SOAL
 // ==========================================
 
+
 function makeQuestion(L,S,i){
 
-    // PEMBAGIAN POLA SOAL LEMBAR 10
-  if (S === 10) {
-    const evaluationPatterns = [
+  // PEMBAGIAN POLA SOAL LEMBAR 10
+  // 30% dari Lembar 1–3 dan 70% dari Lembar 4–9
+  if(S===10){
+    const evaluationPatterns=[
       1,1,1,1,
       2,2,2,2,
       3,3,3,3,
@@ -279,101 +281,52 @@ function makeQuestion(L,S,i){
       8,8,8,8,8,
       9,9,9,9,9
     ];
-
-    S = evaluationPatterns[i % 40];
+    S=evaluationPatterns[i%40];
   }
 
   let a,b,ans,txt,op;
-  const stage=Math.ceil(S/2);
+  const idx=i%40;
 
-  
-  // LEVEL 1
-  // Penjumlahan dasar
-  // Setiap bilangan maksimal 20
-  // Hasil boleh lebih dari 20
-
+  // ==========================================
+  // LEVEL 1 — PENJUMLAHAN DASAR
+  // ==========================================
   if(L===1){
 
     let values=[];
 
-    // LEMBAR 1: Dua bilangan kecil
     if(S===1){
-      values=[
-        rand(1,5),
-        rand(1,5)
-      ];
+      values=[rand(1,5),rand(1,5)];
     }
-
-    // LEMBAR 2: Dua bilangan sampai 10
     else if(S===2){
-      values=[
-        rand(1,10),
-        rand(1,10)
-      ];
+      values=[rand(1,10),rand(1,10)];
     }
-
-    // LEMBAR 3: Dua bilangan belasan
     else if(S===3){
-      values=[
-        rand(10,20),
-        rand(1,20)
-      ];
+      values=[rand(10,20),rand(1,20)];
     }
-
-    // LEMBAR 4: Tiga bilangan
     else if(S===4){
-      values=[
-        rand(5,20),
-        rand(1,15),
-        rand(1,20)
-      ];
+      values=[rand(5,20),rand(1,15),rand(1,20)];
     }
-
-    // LEMBAR 5: Tiga bilangan lebih besar
     else if(S===5){
-      values=[
-        rand(10,20),
-        rand(5,20),
-        rand(5,20)
-      ];
+      values=[rand(10,20),rand(5,20),rand(5,20)];
     }
-
-    // LEMBAR 6: Empat bilangan
     else if(S===6){
       values=[
-        rand(1,20),
-        rand(1,20),
-        rand(1,20),
-        rand(1,20)
+        rand(1,20),rand(1,20),
+        rand(1,20),rand(1,20)
       ];
     }
-
-    // LEMBAR 7: Tiga bilangan dengan nilai lebih tinggi
     else if(S===7){
-      values=[
-        rand(10,20),
-        rand(10,20),
-        rand(5,20)
-      ];
+      values=[rand(10,20),rand(10,20),rand(5,20)];
     }
-
-    // LEMBAR 8: Empat bilangan dengan nilai lebih tinggi
     else if(S===8){
       values=[
-        rand(10,20),
-        rand(10,20),
-        rand(10,20),
-        rand(1,20)
+        rand(10,20),rand(10,20),
+        rand(10,20),rand(1,20)
       ];
     }
-
-    // LEMBAR 9: Campuran dua, tiga, dan empat bilangan
-    else if(S===9){
+    else{
       const n=rand(2,4);
-      values=Array.from(
-        {length:n},
-        ()=>rand(5,20)
-      );
+      values=Array.from({length:n},()=>rand(5,20));
     }
 
     op='+';
@@ -381,41 +334,77 @@ function makeQuestion(L,S,i){
     txt=values.join(' + ')+' =';
   }
 
-
-  // LEVEL 2
-  // Pengurangan dasar: operand maksimal 20
-
+  // ==========================================
+  // LEVEL 2 — PENGURANGAN DASAR
+  // ==========================================
   else if(L===2){
 
-    const ranges=[
-      10,15,20,20,20,20,20,20,20,20
-    ];
+    let values=[];
 
-    const max=ranges[S-1];
-
-    let minBorrow=0,maxBorrow=0;
-
-    if(S>=3 && S<=8){
-      minBorrow=1;
-      maxBorrow=1;
+    if(S===1){
+      const x=rand(5,10);
+      values=[x,rand(1,x)];
     }
-
-    if(S>=9){
-      minBorrow=0;
-      maxBorrow=1;
+    else if(S===2){
+      const x=rand(10,20);
+      values=[x,rand(1,x)];
     }
+    else if(S===3){
+      const x=rand(15,20);
+      values=[x,rand(5,14)];
+    }
+    else if(S===4){
+      const x=rand(10,20);
+      const y=rand(1,Math.min(10,x-2));
+      values=[x,y,rand(1,x-y)];
+    }
+    else if(S===5){
+      const x=rand(15,20);
+      const y=rand(3,8);
+      values=[x,y,rand(2,x-y)];
+    }
+    else if(S===6){
+      const x=rand(15,20);
+      const y=rand(1,5);
+      const z=rand(1,Math.min(5,x-y-1));
+      values=[x,y,z,rand(1,x-y-z)];
+    }
+    else if(S===7){
+      const x=rand(18,20);
+      const y=rand(8,12);
+      values=[x,y,rand(2,x-y)];
+    }
+    else if(S===8){
+      const x=20;
+      const y=rand(7,10);
+      const z=rand(3,Math.min(6,x-y-1));
+      values=[x,y,z,rand(1,x-y-z)];
+    }
+    else{
+      const n=rand(2,4);
+      let remaining=rand(15,20);
+      values=[remaining];
 
-    [a,b]=subtractionPair(
-      0,max,minBorrow,maxBorrow
-    );
+      for(let k=1;k<n;k++){
+        const subtract=rand(1,Math.max(1,remaining-1));
+        values.push(subtract);
+        remaining-=subtract;
+      }
+    }
 
     op='−';
-    ans=a-b;
+    ans=values[0];
+
+    for(let k=1;k<values.length;k++){
+      ans-=values[k];
+    }
+
+    txt=values.join(' − ')+' =';
   }
 
-  // LEVEL 3
-  // Penjumlahan dua angka: operand maksimal 99
-
+  // ==========================================
+  // LEVEL 3 — PENJUMLAHAN DUA ANGKA
+  // ==========================================
   else if(L===3){
 
     const ranges=[
@@ -427,17 +416,15 @@ function makeQuestion(L,S,i){
     const [min,max]=ranges[S-1];
     const [minCarry,maxCarry]=difficulty(S,2);
 
-    [a,b]=additionPair(
-      min,max,minCarry,maxCarry
-    );
+    [a,b]=additionPair(min,max,minCarry,maxCarry);
 
     op='+';
     ans=a+b;
   }
 
-  // LEVEL 4
-  // Pengurangan dua angka: operand maksimal 99
-
+  // ==========================================
+  // LEVEL 4 — PENGURANGAN DUA ANGKA
+  // ==========================================
   else if(L===4){
 
     const ranges=[
@@ -449,18 +436,15 @@ function makeQuestion(L,S,i){
     const [min,max]=ranges[S-1];
     const [minBorrow,maxBorrow]=difficulty(S,2);
 
-    [a,b]=subtractionPair(
-      min,max,minBorrow,maxBorrow
-    );
+    [a,b]=subtractionPair(min,max,minBorrow,maxBorrow);
 
     op='−';
     ans=a-b;
   }
 
-  // LEVEL 5
-  // Penjumlahan tiga angka: operand maksimal 999
-  // Hasil boleh lebih dari 999
-
+  // ==========================================
+  // LEVEL 5 — PENJUMLAHAN BILANGAN TIGA ANGKA
+  // ==========================================
   else if(L===5){
 
     const ranges=[
@@ -472,17 +456,15 @@ function makeQuestion(L,S,i){
     const [min,max]=ranges[S-1];
     const [minCarry,maxCarry]=difficulty(S,3);
 
-    [a,b]=additionPair(
-      min,max,minCarry,maxCarry
-    );
+    [a,b]=additionPair(min,max,minCarry,maxCarry);
 
     op='+';
     ans=a+b;
   }
 
-  // LEVEL 6
-  // Pengurangan tiga angka: operand maksimal 999
-
+  // ==========================================
+  // LEVEL 6 — PENGURANGAN BILANGAN TIGA ANGKA
+  // ==========================================
   else if(L===6){
 
     const ranges=[
@@ -494,104 +476,418 @@ function makeQuestion(L,S,i){
     const [min,max]=ranges[S-1];
     const [minBorrow,maxBorrow]=difficulty(S,3);
 
-    [a,b]=subtractionPair(
-      min,max,minBorrow,maxBorrow
-    );
+    [a,b]=subtractionPair(min,max,minBorrow,maxBorrow);
 
     op='−';
     ans=a-b;
   }
 
-  // LEVEL 7
-  // Perkalian 1–5
-
+  // ==========================================
+  // LEVEL 7 — PERKALIAN DASAR 1–5
+  // ==========================================
   else if(L===7){
 
-    const maxFactor=[
-      2,2,3,3,4,4,5,5,5,5
-    ][S-1];
+    // Lembar 1: Perkalian 1, 2, dan 3
+    if(S===1){
+      a=rand(1,3);
+      b=rand(1,10);
+    }
 
-    a=rand(1,maxFactor);
-    b=rand(1,Math.min(5+S,10));
+    // Lembar 2:
+    // 10 soal perkalian 4
+    // 10 soal perkalian 5
+    // 20 soal campuran 1–5
+    else if(S===2){
+      if(idx<10){
+        a=4;
+      }
+      else if(idx<20){
+        a=5;
+      }
+      else{
+        a=rand(1,5);
+      }
+      b=rand(1,10);
+    }
 
-    op='×';
-    ans=a*b;
+    // Lembar 3: Konsep sifat komutatif
+    // Susunan faktor dapat dibalik
+    else if(S===3){
+      a=rand(1,5);
+      b=rand(1,10);
+
+      if(rand(0,1)===1){
+        [a,b]=[b,a];
+      }
+    }
+
+    // Lembar 4: Faktor yang belum diketahui
+    else if(S===4){
+      a=rand(1,5);
+      b=rand(1,5);
+      ans=b;
+      txt=`${a} × ? = ${a*b}`;
+    }
+
+    // Lembar 5: Perkalian tiga faktor
+    else if(S===5){
+      a=rand(1,5);
+      b=rand(1,5);
+      const c=rand(1,5);
+      ans=a*b*c;
+      txt=`${a} × ${b} × ${c} =`;
+    }
+
+    // Lembar 6: Faktor hilang dengan tiga faktor
+    else if(S===6){
+      a=rand(1,5);
+      b=rand(1,5);
+      const c=rand(1,5);
+      ans=b;
+      txt=`${a} × ? × ${c} = ${a*b*c}`;
+    }
+
+    // Lembar 7–8: Perkalian dengan variasi bilangan
+    else if(S===7 || S===8){
+      a=rand(S===7?2:3,S===7?10:12);
+      b=rand(2,10);
+    }
+
+    // Lembar 9: Campuran pola sebelumnya
+    else{
+      const kind=idx%6;
+
+      if(kind===0){
+        a=rand(1,5);
+        b=rand(1,10);
+      }
+      else if(kind===1){
+        a=rand(1,5);
+        b=rand(1,10);
+        if(rand(0,1)===1) [a,b]=[b,a];
+      }
+      else if(kind===2){
+        a=rand(1,5);
+        b=rand(1,5);
+        ans=b;
+        txt=`${a} × ? = ${a*b}`;
+      }
+      else if(kind===3){
+        a=rand(1,5);
+        b=rand(1,5);
+        const c=rand(1,5);
+        ans=a*b*c;
+        txt=`${a} × ${b} × ${c} =`;
+      }
+      else if(kind===4){
+        a=rand(1,5);
+        b=rand(1,5);
+        const c=rand(1,5);
+        ans=b;
+        txt=`${a} × ? × ${c} = ${a*b*c}`;
+      }
+      else{
+        a=rand(2,12);
+        b=rand(2,10);
+      }
+    }
+
+    if(ans===undefined){
+      op='×';
+      ans=a*b;
+    }
   }
 
-  // LEVEL 8
-  // Perkalian 6–10
-
+  // ==========================================
+  // LEVEL 8 — PERKALIAN LANJUTAN 6–10
+  // ==========================================
   else if(L===8){
 
-    const minFactor=[
-      6,6,6,7,7,8,8,9,6,6
-    ][S-1];
+    // Lembar 1: Perkalian 6 dan 7
+    if(S===1){
+      a=rand(6,7);
+      b=rand(1,10);
+    }
 
-    a=rand(minFactor,10);
-    b=rand(1,Math.min(5+S,10));
+    // Lembar 2:
+    // 10 soal perkalian 8
+    // 10 soal perkalian 9
+    // 20 soal campuran 6–9
+    else if(S===2){
+      if(idx<10){
+        a=8;
+      }
+      else if(idx<20){
+        a=9;
+      }
+      else{
+        a=rand(6,9);
+      }
+      b=rand(1,10);
+    }
 
-    op='×';
-    ans=a*b;
+    // Lembar 3: Sifat komutatif perkalian
+    // Menggunakan perkalian 1–10
+    else if(S===3){
+      a=rand(1,10);
+      b=rand(1,10);
+
+      if(rand(0,1)===1){
+        [a,b]=[b,a];
+      }
+    }
+
+    // Lembar 4: Faktor yang belum diketahui
+    else if(S===4){
+      a=rand(6,10);
+      b=rand(6,10);
+      ans=b;
+      txt=`${a} × ? = ${a*b}`;
+    }
+
+    // Lembar 5: Perkalian tiga faktor
+    else if(S===5){
+      a=rand(6,10);
+      b=rand(2,10);
+      const c=rand(2,10);
+      ans=a*b*c;
+      txt=`${a} × ${b} × ${c} =`;
+    }
+
+    // Lembar 6: Faktor hilang dengan tiga faktor
+    else if(S===6){
+      a=rand(6,10);
+      b=rand(2,10);
+      const c=rand(2,10);
+      ans=b;
+      txt=`${a} × ? × ${c} = ${a*b*c}`;
+    }
+
+    // Lembar 7–8: Perkalian dengan variasi bilangan
+    else if(S===7 || S===8){
+      a=rand(S===7?6:10,S===7?15:20);
+      b=rand(2,S===7?12:15);
+    }
+
+    // Lembar 9: Campuran seluruh pola
+    else{
+      const kind=idx%6;
+
+      if(kind===0){
+        a=rand(6,10);
+        b=rand(1,10);
+      }
+      else if(kind===1){
+        a=rand(1,10);
+        b=rand(1,10);
+        if(rand(0,1)===1) [a,b]=[b,a];
+      }
+      else if(kind===2){
+        a=rand(6,10);
+        b=rand(6,10);
+        ans=b;
+        txt=`${a} × ? = ${a*b}`;
+      }
+      else if(kind===3){
+        a=rand(6,10);
+        b=rand(2,10);
+        const c=rand(2,10);
+        ans=a*b*c;
+        txt=`${a} × ${b} × ${c} =`;
+      }
+      else if(kind===4){
+        a=rand(6,10);
+        b=rand(2,10);
+        const c=rand(2,10);
+        ans=b;
+        txt=`${a} × ? × ${c} = ${a*b*c}`;
+      }
+      else{
+        a=rand(10,20);
+        b=rand(2,15);
+      }
+    }
+
+    if(ans===undefined){
+      op='×';
+      ans=a*b;
+    }
   }
 
-  // LEVEL 9
-  // Pembagian dasar: hasil selalu bilangan bulat
-
+  // ==========================================
+  // LEVEL 9 — PEMBAGIAN DASAR
+  // ==========================================
   else if(L===9){
 
-    const divisorMax=[
-      3,4,5,6,7,8,9,10,10,10
-    ][S-1];
+    // Lembar 6 dan 8: Pembagian berurutan
+    if(S===6 || S===8){
+      const divisor1=rand(2,S===6?5:10);
+      const divisor2=rand(2,S===6?5:10);
+      const quotient=rand(2,S===6?10:20);
 
-    const quotientMax=[
-      5,6,7,8,9,10,10,12,15,20
-    ][S-1];
+      a=divisor1*divisor2*quotient;
+      ans=quotient;
+      txt=`${a} ÷ ${divisor1} ÷ ${divisor2} =`;
+    }
 
-    b=rand(2,divisorMax);
-    ans=rand(2,quotientMax);
-    a=b*ans;
+    // Lembar 9: Campuran semua pola
+    else if(S===9 && idx%4===0){
+      const divisor1=rand(2,10);
+      const divisor2=rand(2,10);
+      const quotient=rand(2,20);
 
-    op='÷';
+      a=divisor1*divisor2*quotient;
+      ans=quotient;
+      txt=`${a} ÷ ${divisor1} ÷ ${divisor2} =`;
+    }
+    else{
+      const divisorMax=[
+        3,4,5,8,10,10,12,15,15,20
+      ][S-1];
+
+      const quotientMax=[
+        5,6,7,8,9,10,15,20,20,25
+      ][S-1];
+
+      b=rand(2,divisorMax);
+      ans=rand(2,quotientMax);
+      a=b*ans;
+    }
+
+    if(txt===undefined){
+      op='÷';
+    }
   }
 
-  // LEVEL 10
-  // Operasi hitung campuran
-
+  // ==========================================
+  // LEVEL 10 — OPERASI HITUNG CAMPURAN
+  // ==========================================
   else if(L===10){
 
-    const maxNumber=[
-      10,20,30,50,99,99,199,499,999,999
-    ][S-1];
+    // Lembar 1–3: Dua operasi dalam satu soal
+    if(S<=3){
+      a=rand(5,20);
+      b=rand(2,20);
+      const c=rand(1,Math.min(20,a+b));
 
-    const kind=i%4;
-
-    if(kind===0){
-      a=rand(1,maxNumber);
-      b=rand(1,maxNumber);
-      ans=a+b;
-      txt=`${a} + ${b} =`;
+      if(idx%2===0){
+        ans=a+b-c;
+        txt=`${a} + ${b} − ${c} =`;
+      }
+      else{
+        a=b+c+rand(1,20);
+        ans=a-b+c;
+        txt=`${a} − ${b} + ${c} =`;
+      }
     }
 
-    else if(kind===1){
-      a=rand(2,maxNumber);
-      b=rand(1,a);
-      ans=a-b;
-      txt=`${a} − ${b} =`;
+    // Lembar 4–5: Tiga operasi dalam satu soal
+    else if(S<=5){
+      a=rand(10,50);
+      b=rand(5,30);
+      const c=rand(1,Math.min(20,a+b));
+      const d=rand(1,30);
+
+      if(idx%2===0){
+        ans=a+b-c+d;
+        txt=`${a} + ${b} − ${c} + ${d} =`;
+      }
+      else{
+        a=b+c+rand(10,30);
+        ans=a-b+c+d;
+        txt=`${a} − ${b} + ${c} + ${d} =`;
+      }
     }
 
-    else if(kind===2){
-      const maxFactor=Math.min(10,2+S);
-      a=rand(2,maxFactor);
-      b=rand(2,maxFactor);
-      ans=a*b;
-      txt=`${a} × ${b} =`;
+    // Lembar 6: Empat operasi dalam satu soal
+    else if(S===6){
+      a=rand(20,80);
+      b=rand(10,40);
+      const c=rand(5,30);
+      const d=rand(1,Math.max(1,a+b+c-10));
+      const e=rand(1,20);
+
+      ans=a+b+c-d+e;
+      txt=`${a} + ${b} + ${c} − ${d} + ${e} =`;
     }
 
+    // Lembar 7: Prioritas perkalian dan pembagian
+    else if(S===7){
+      if(idx%2===0){
+        a=rand(5,50);
+        b=rand(2,10);
+        const c=rand(2,10);
+        ans=a+b*c;
+        txt=`${a} + ${b} × ${c} =`;
+      }
+      else{
+        b=rand(2,10);
+        const c=rand(2,10);
+        const quotient=rand(2,20);
+        a=b*quotient;
+        ans=quotient+c;
+        txt=`${a} ÷ ${b} + ${c} =`;
+      }
+    }
+
+    // Lembar 8: Operasi dengan tanda kurung
+    else if(S===8){
+      if(idx%3===0){
+        a=rand(2,20);
+        b=rand(2,20);
+        const c=rand(2,10);
+        ans=(a+b)*c;
+        txt=`(${a} + ${b}) × ${c} =`;
+      }
+      else if(idx%3===1){
+        a=rand(10,30);
+        b=rand(2,10);
+        const c=rand(2,10);
+        ans=(a-b)*c;
+        txt=`(${a} − ${b}) × ${c} =`;
+      }
+      else{
+        a=rand(2,10);
+        b=rand(2,10);
+        const c=rand(2,20);
+        ans=a*(b+c);
+        txt=`${a} × (${b} + ${c}) =`;
+      }
+    }
+
+    // Lembar 9: Campuran seluruh pola sebelumnya
     else{
-      b=rand(2,Math.min(10,2+S));
-      ans=rand(2,Math.min(5+S,20));
-      a=b*ans;
-      txt=`${a} ÷ ${b} =`;
+      const kind=idx%4;
+
+      if(kind===0){
+        a=rand(5,30);
+        b=rand(2,20);
+        const c=rand(1,20);
+        ans=a+b-c;
+        txt=`${a} + ${b} − ${c} =`;
+      }
+      else if(kind===1){
+        a=rand(10,50);
+        b=rand(2,20);
+        const c=rand(2,20);
+        const d=rand(1,20);
+        ans=a+b-c+d;
+        txt=`${a} + ${b} − ${c} + ${d} =`;
+      }
+      else if(kind===2){
+        a=rand(5,30);
+        b=rand(2,10);
+        const c=rand(2,10);
+        ans=a+b*c;
+        txt=`${a} + ${b} × ${c} =`;
+      }
+      else{
+        a=rand(2,15);
+        b=rand(2,15);
+        const c=rand(2,10);
+        ans=(a+b)*c;
+        txt=`(${a} + ${b}) × ${c} =`;
+      }
     }
   }
 
@@ -600,6 +896,7 @@ function makeQuestion(L,S,i){
     answer:ans
   };
 }
+
 function render(){const L=+$('level').value,S=+$('sheet').value;attempt++;currentQuestions=Array.from({length:40},(_,i)=>makeQuestion(L,S,i+attempt*3));$('topicPill').textContent='Level '+L;$('sheetTitle').textContent=`Level ${L} · Lembar ${S}`;$('sheetDesc').textContent=topics[L-1]+' · 40 soal · Target lulus 36 benar';$('questions').innerHTML='';currentQuestions.forEach((q,i)=>{const d=document.createElement('div');d.className='question';const n=document.createElement('strong');n.textContent=(i+1)+'.  '+q.text;const inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.id='ans'+i;inp.setAttribute('aria-label','Jawaban soal '+(i+1));d.append(n,inp);$('questions').append(d)});msg('result','');$('retryBtn').classList.add('hidden');}
 $('sheet').onchange=render;$('level').onchange=()=>{render();};$('newSheet').onclick=render;$('printBtn').onclick=()=>window.print();$('retryBtn').onclick=render;
 $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEach((q,i)=>{let el=$('ans'+i),v=el.value.trim();if(v!==''){answered++;if(Number(v)===q.answer)correct++;}});let passed=correct>=36;msg('result',`Hasil: ${correct}/40 benar. ${passed?'Hebat! Lembar ini lulus. 🎉':'Ayo berlatih lagi. Target lulus 36 jawaban benar.'} (${answered}/40 terisi)`);$('retryBtn').classList.remove('hidden');if(user&&profile){const L=+$('level').value,S=+$('sheet').value;const {data:old}=await db.from('worksheet_progress').select('score').eq('student_id',profile.id).eq('level',L).eq('sheet',S).maybeSingle();const best=Math.max(correct,old?.score||0);const {error}=await db.from('worksheet_progress').upsert({user_id:user.id,student_id:profile.id,level:L,sheet:S,score:best,passed:best>=36,updated_at:new Date().toISOString()},{onConflict:'student_id,level,sheet'});if(error)msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);await refresh();}};
