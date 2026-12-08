@@ -266,34 +266,121 @@ function difficulty(S,maxPlaces){
 
 function makeQuestion(L,S,i){
 
+    // PEMBAGIAN POLA SOAL LEMBAR 10
+  if (S === 10) {
+    const evaluationPatterns = [
+      1,1,1,1,
+      2,2,2,2,
+      3,3,3,3,
+      4,4,4,4,
+      5,5,5,5,
+      6,6,6,6,6,
+      7,7,7,7,7,
+      8,8,8,8,8,
+      9,9,9,9,9
+    ];
+
+    S = evaluationPatterns[i % 40];
+  }
+
   let a,b,ans,txt,op;
   const stage=Math.ceil(S/2);
 
+  
   // LEVEL 1
-  // Penjumlahan dasar: operand maksimal 20
+  // Penjumlahan dasar
+  // Setiap bilangan maksimal 20
   // Hasil boleh lebih dari 20
 
   if(L===1){
 
-    const ranges=[
-      5,10,10,15,15,20,20,20,20,20
-    ];
+    let values=[];
 
-    const max=ranges[S-1];
+    // LEMBAR 1: Dua bilangan kecil
+    if(S===1){
+      values=[
+        rand(1,5),
+        rand(1,5)
+      ];
+    }
 
-    for(let k=0;k<100;k++){
-      a=rand(0,max);
-      b=rand(0,max);
+    // LEMBAR 2: Dua bilangan sampai 10
+    else if(S===2){
+      values=[
+        rand(1,10),
+        rand(1,10)
+      ];
+    }
 
-      if(S<=2 && a+b>10) continue;
-      if(S===3 && a+b<=10) continue;
+    // LEMBAR 3: Dua bilangan belasan
+    else if(S===3){
+      values=[
+        rand(10,20),
+        rand(1,20)
+      ];
+    }
 
-      break;
+    // LEMBAR 4: Tiga bilangan
+    else if(S===4){
+      values=[
+        rand(5,20),
+        rand(1,15),
+        rand(1,20)
+      ];
+    }
+
+    // LEMBAR 5: Tiga bilangan lebih besar
+    else if(S===5){
+      values=[
+        rand(10,20),
+        rand(5,20),
+        rand(5,20)
+      ];
+    }
+
+    // LEMBAR 6: Empat bilangan
+    else if(S===6){
+      values=[
+        rand(1,20),
+        rand(1,20),
+        rand(1,20),
+        rand(1,20)
+      ];
+    }
+
+    // LEMBAR 7: Tiga bilangan dengan nilai lebih tinggi
+    else if(S===7){
+      values=[
+        rand(10,20),
+        rand(10,20),
+        rand(5,20)
+      ];
+    }
+
+    // LEMBAR 8: Empat bilangan dengan nilai lebih tinggi
+    else if(S===8){
+      values=[
+        rand(10,20),
+        rand(10,20),
+        rand(10,20),
+        rand(1,20)
+      ];
+    }
+
+    // LEMBAR 9: Campuran dua, tiga, dan empat bilangan
+    else if(S===9){
+      const n=rand(2,4);
+      values=Array.from(
+        {length:n},
+        ()=>rand(5,20)
+      );
     }
 
     op='+';
-    ans=a+b;
+    ans=values.reduce((sum,v)=>sum+v,0);
+    txt=values.join(' + ')+' =';
   }
+
 
   // LEVEL 2
   // Pengurangan dasar: operand maksimal 20
