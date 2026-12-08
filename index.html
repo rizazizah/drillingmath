@@ -14,7 +14,7 @@
 <div class="row no-print" style="justify-content:space-between;margin:14px 0"><div><b id="welcome">Halo!</b><div class="muted" id="accountEmail"></div></div><button class="secondary" id="logout">Keluar</button></div>
 
   
-//kode menu "tampilkan"
+<!-- ###KODE MENU "tampilkan" -->
 <div id="profileManager" class="card hidden">
   <h2>👋 Siapa yang akan belajar hari ini?</h2>
   <p class="muted">Pilih profil anak untuk melihat perjalanan belajarnya.</p>
@@ -38,7 +38,7 @@
   <p id="profileMsg" class="muted"></p>
 </div>
 
-//pemisahan menu belajar 
+<!-- ###PEMISAHAN MENU BELAJAR" --> 
 <div id="mainApp" class="hidden">
 
   <!-- HALAMAN BERANDA BELAJAR -->
@@ -191,7 +191,7 @@ $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEac
 async function refresh(){if(!user)return;const {data}=await db.from('worksheet_progress').select('*').eq('student_id',profile.id).order('level').order('sheet');const rows=data||[],passed=rows.filter(x=>x.passed).length;const avg=rows.length?Math.round(rows.reduce((s,x)=>s+x.score,0)/rows.length):null;$('passedCount').textContent=passed+'/100';$('progressBar').style.width=passed+'%';$('averageScore').textContent=avg===null?'—':avg+'/40';$('historyList').innerHTML=rows.length?rows.map(x=>`<p>Level ${x.level}, Lembar ${x.sheet}: <b>${x.score}/40</b> · ${x.passed?'Lulus':'Belum lulus'}</p>`).join(''):'Belum ada latihan tersimpan.';}
 
 
-//mengatur cara memilih profil anak
+<!-- ###MENGATUR CARA MEMILIH PROFIL ANAK -->
 
 async function loadProfile(selectedId=null){
   const {data,error}=await db
@@ -242,7 +242,7 @@ $('profileSelect').onchange=()=>{
   }
 };
 
-// Tombol TAMPILKAN
+<!-- ###Tombol TAMPILKAN -->
 $('showProfileBtn').onclick=async()=>{
   if(!profile)return;
 
