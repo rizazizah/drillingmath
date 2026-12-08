@@ -173,18 +173,346 @@ const $=id=>document.getElementById(id);let user=null,profile=null,profiles=[],c
 const topics=['Penjumlahan dasar','Pengurangan dasar','Penjumlahan dua angka','Pengurangan dua angka','Penjumlahan tiga angka','Pengurangan tiga angka','Perkalian 1–5','Perkalian 6–10','Pembagian dasar','Operasi hitung campuran'];
 for(let i=1;i<=10;i++)$('level').add(new Option('Level '+i+' — '+topics[i-1],i));for(let i=1;i<=10;i++)$('sheet').add(new Option('Lembar '+i,i));
 function msg(el,t){$(el).textContent=t}function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
-function makeQuestion(L,S,i){let stage=Math.floor((S-1)/3),a,b,op,ans,txt;const small=stage===0,mid=stage===1;
- if(L===1){a=rand(0,small?9:mid?15:20);b=rand(0,small?9:mid?15:20);op='+';ans=a+b;}
- else if(L===2){a=rand(small?5:mid?10:15,small?15:mid?25:40);b=rand(0,a);op='−';ans=a-b;}
- else if(L===3){a=rand(10,small?39:mid?69:89);b=rand(10,99-a);op='+';ans=a+b;}
- else if(L===4){a=rand(small?20:mid?40:60,99);b=rand(10,a);op='−';ans=a-b;}
- else if(L===5){a=rand(100,small?399:mid?699:899);b=rand(100,999-a);op='+';ans=a+b;}
- else if(L===6){a=rand(small?200:mid?400:600,999);b=rand(100,a-1);op='−';ans=a-b;}
- else if(L===7){a=rand(1,small?3:mid?4:5);b=rand(1,10);op='×';ans=a*b;}
- else if(L===8){a=rand(small?6:mid?7:8,10);b=rand(1,10);op='×';ans=a*b;}
- else if(L===9){b=rand(2,small?5:mid?8:10);ans=rand(2,small?5:mid?9:12);a=b*ans;op='÷';}
- else {let kind=i%4;if(kind===0){a=rand(10,99);b=rand(2,9);ans=a+b;txt=`${a} + ${b} =`; }else if(kind===1){a=rand(20,99);b=rand(2,a);ans=a-b;txt=`${a} − ${b} =`;}else if(kind===2){a=rand(2,10);b=rand(2,9);ans=a*b;txt=`${a} × ${b} =`;}else{b=rand(2,9);ans=rand(2,10);a=b*ans;txt=`${a} ÷ ${b} =`;}}
- return {text:txt||`${a} ${op} ${b} =`,answer:ans};}
+
+// ==========================================
+// GENERATOR SOAL MATHGO! VERSI BERTAHAP
+// 10 LEVEL x 10 LEMBAR x 40 SOAL
+// ==========================================
+
+function countCarries(a,b){
+  let carry=0, count=0;
+
+  while(a>0 || b>0 || carry>0){
+    const sum=(a%10)+(b%10)+carry;
+
+    if(sum>=10){
+      count++;
+      carry=1;
+    }else{
+      carry=0;
+    }
+
+    a=Math.floor(a/10);
+    b=Math.floor(b/10);
+  }
+
+  return count;
+}
+
+function countBorrows(a,b){
+  let borrow=0,count=0;
+
+  while(a>0 || b>0){
+    const da=a%10;
+    const db=b%10;
+
+    if(da-borrow<db){
+      borrow=1;
+      count++;
+    }else{
+      borrow=0;
+    }
+
+    a=Math.floor(a/10);
+    b=Math.floor(b/10);
+  }
+
+  return count;
+}
+
+// Membuat pasangan penjumlahan
+function additionPair(min,max,minCarry,maxCarry){
+  for(let k=0;k<1000;k++){
+    const a=rand(min,max);
+    const b=rand(min,max);
+    const c=countCarries(a,b);
+
+    if(c>=minCarry && c<=maxCarry){
+      return [a,b];
+    }
+  }
+
+  return [rand(min,max),rand(min,max)];
+}
+
+// Membuat pasangan pengurangan
+function subtractionPair(min,max,minBorrow,maxBorrow){
+  for(let k=0;k<1000;k++){
+    const a=rand(min,max);
+    const b=rand(min,a);
+    const c=countBorrows(a,b);
+
+    if(c>=minBorrow && c<=maxBorrow){
+      return [a,b];
+    }
+  }
+
+  const a=rand(min,max);
+  return [a,rand(0,a)];
+}
+
+// Pengaturan tingkat kesulitan lembar
+function difficulty(S,maxPlaces){
+  if(S<=2) return [0,0];
+  if(S<=4) return [1,1];
+  if(S<=6) return [1,maxPlaces];
+  if(S<=8) return [Math.max(1,maxPlaces-1),maxPlaces];
+  return [0,maxPlaces];
+}
+
+// ==========================================
+// PEMBENTUKAN SOAL
+// ==========================================
+
+function makeQuestion(L,S,i){
+
+  let a,b,ans,txt,op;
+  const stage=Math.ceil(S/2);
+
+  // LEVEL 1
+  // Penjumlahan dasar: operand maksimal 20
+  // Hasil boleh lebih dari 20
+
+  if(L===1){
+
+    const ranges=[
+      5,10,10,15,15,20,20,20,20,20
+    ];
+
+    const max=ranges[S-1];
+
+    for(let k=0;k<100;k++){
+      a=rand(0,max);
+      b=rand(0,max);
+
+      if(S<=2 && a+b>10) continue;
+      if(S===3 && a+b<=10) continue;
+
+      break;
+    }
+
+    op='+';
+    ans=a+b;
+  }
+
+  // LEVEL 2
+  // Pengurangan dasar: operand maksimal 20
+
+  else if(L===2){
+
+    const ranges=[
+      10,15,20,20,20,20,20,20,20,20
+    ];
+
+    const max=ranges[S-1];
+
+    let minBorrow=0,maxBorrow=0;
+
+    if(S>=3 && S<=8){
+      minBorrow=1;
+      maxBorrow=1;
+    }
+
+    if(S>=9){
+      minBorrow=0;
+      maxBorrow=1;
+    }
+
+    [a,b]=subtractionPair(
+      0,max,minBorrow,maxBorrow
+    );
+
+    op='−';
+    ans=a-b;
+  }
+
+  // LEVEL 3
+  // Penjumlahan dua angka: operand maksimal 99
+
+  else if(L===3){
+
+    const ranges=[
+      [10,30],[10,50],[10,60],[10,70],
+      [10,80],[10,99],[10,99],[10,99],
+      [10,99],[10,99]
+    ];
+
+    const [min,max]=ranges[S-1];
+    const [minCarry,maxCarry]=difficulty(S,2);
+
+    [a,b]=additionPair(
+      min,max,minCarry,maxCarry
+    );
+
+    op='+';
+    ans=a+b;
+  }
+
+  // LEVEL 4
+  // Pengurangan dua angka: operand maksimal 99
+
+  else if(L===4){
+
+    const ranges=[
+      [20,50],[20,70],[20,99],[20,99],
+      [20,99],[20,99],[20,99],[20,99],
+      [10,99],[10,99]
+    ];
+
+    const [min,max]=ranges[S-1];
+    const [minBorrow,maxBorrow]=difficulty(S,2);
+
+    [a,b]=subtractionPair(
+      min,max,minBorrow,maxBorrow
+    );
+
+    op='−';
+    ans=a-b;
+  }
+
+  // LEVEL 5
+  // Penjumlahan tiga angka: operand maksimal 999
+  // Hasil boleh lebih dari 999
+
+  else if(L===5){
+
+    const ranges=[
+      [100,300],[100,500],[100,600],
+      [100,700],[100,800],[100,999],
+      [100,999],[100,999],[100,999],[100,999]
+    ];
+
+    const [min,max]=ranges[S-1];
+    const [minCarry,maxCarry]=difficulty(S,3);
+
+    [a,b]=additionPair(
+      min,max,minCarry,maxCarry
+    );
+
+    op='+';
+    ans=a+b;
+  }
+
+  // LEVEL 6
+  // Pengurangan tiga angka: operand maksimal 999
+
+  else if(L===6){
+
+    const ranges=[
+      [200,500],[200,700],[200,999],
+      [200,999],[200,999],[200,999],
+      [200,999],[200,999],[100,999],[100,999]
+    ];
+
+    const [min,max]=ranges[S-1];
+    const [minBorrow,maxBorrow]=difficulty(S,3);
+
+    [a,b]=subtractionPair(
+      min,max,minBorrow,maxBorrow
+    );
+
+    op='−';
+    ans=a-b;
+  }
+
+  // LEVEL 7
+  // Perkalian 1–5
+
+  else if(L===7){
+
+    const maxFactor=[
+      2,2,3,3,4,4,5,5,5,5
+    ][S-1];
+
+    a=rand(1,maxFactor);
+    b=rand(1,Math.min(5+S,10));
+
+    op='×';
+    ans=a*b;
+  }
+
+  // LEVEL 8
+  // Perkalian 6–10
+
+  else if(L===8){
+
+    const minFactor=[
+      6,6,6,7,7,8,8,9,6,6
+    ][S-1];
+
+    a=rand(minFactor,10);
+    b=rand(1,Math.min(5+S,10));
+
+    op='×';
+    ans=a*b;
+  }
+
+  // LEVEL 9
+  // Pembagian dasar: hasil selalu bilangan bulat
+
+  else if(L===9){
+
+    const divisorMax=[
+      3,4,5,6,7,8,9,10,10,10
+    ][S-1];
+
+    const quotientMax=[
+      5,6,7,8,9,10,10,12,15,20
+    ][S-1];
+
+    b=rand(2,divisorMax);
+    ans=rand(2,quotientMax);
+    a=b*ans;
+
+    op='÷';
+  }
+
+  // LEVEL 10
+  // Operasi hitung campuran
+
+  else if(L===10){
+
+    const maxNumber=[
+      10,20,30,50,99,99,199,499,999,999
+    ][S-1];
+
+    const kind=i%4;
+
+    if(kind===0){
+      a=rand(1,maxNumber);
+      b=rand(1,maxNumber);
+      ans=a+b;
+      txt=`${a} + ${b} =`;
+    }
+
+    else if(kind===1){
+      a=rand(2,maxNumber);
+      b=rand(1,a);
+      ans=a-b;
+      txt=`${a} − ${b} =`;
+    }
+
+    else if(kind===2){
+      const maxFactor=Math.min(10,2+S);
+      a=rand(2,maxFactor);
+      b=rand(2,maxFactor);
+      ans=a*b;
+      txt=`${a} × ${b} =`;
+    }
+
+    else{
+      b=rand(2,Math.min(10,2+S));
+      ans=rand(2,Math.min(5+S,20));
+      a=b*ans;
+      txt=`${a} ÷ ${b} =`;
+    }
+  }
+
+  return {
+    text:txt||`${a} ${op} ${b} =`,
+    answer:ans
+  };
+}
 function render(){const L=+$('level').value,S=+$('sheet').value;attempt++;currentQuestions=Array.from({length:40},(_,i)=>makeQuestion(L,S,i+attempt*3));$('topicPill').textContent='Level '+L;$('sheetTitle').textContent=`Level ${L} · Lembar ${S}`;$('sheetDesc').textContent=topics[L-1]+' · 40 soal · Target lulus 36 benar';$('questions').innerHTML='';currentQuestions.forEach((q,i)=>{const d=document.createElement('div');d.className='question';const n=document.createElement('strong');n.textContent=(i+1)+'.  '+q.text;const inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.id='ans'+i;inp.setAttribute('aria-label','Jawaban soal '+(i+1));d.append(n,inp);$('questions').append(d)});msg('result','');$('retryBtn').classList.add('hidden');}
 $('sheet').onchange=render;$('level').onchange=()=>{render();};$('newSheet').onclick=render;$('printBtn').onclick=()=>window.print();$('retryBtn').onclick=render;
 $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEach((q,i)=>{let el=$('ans'+i),v=el.value.trim();if(v!==''){answered++;if(Number(v)===q.answer)correct++;}});let passed=correct>=36;msg('result',`Hasil: ${correct}/40 benar. ${passed?'Hebat! Lembar ini lulus. 🎉':'Ayo berlatih lagi. Target lulus 36 jawaban benar.'} (${answered}/40 terisi)`);$('retryBtn').classList.remove('hidden');if(user&&profile){const L=+$('level').value,S=+$('sheet').value;const {data:old}=await db.from('worksheet_progress').select('score').eq('student_id',profile.id).eq('level',L).eq('sheet',S).maybeSingle();const best=Math.max(correct,old?.score||0);const {error}=await db.from('worksheet_progress').upsert({user_id:user.id,student_id:profile.id,level:L,sheet:S,score:best,passed:best>=36,updated_at:new Date().toISOString()},{onConflict:'student_id,level,sheet'});if(error)msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);await refresh();}};
