@@ -13,13 +13,19 @@
 <section id="app" class="hidden">
 <div class="row no-print" style="justify-content:space-between;margin:14px 0"><div><b id="welcome">Halo!</b><div class="muted" id="accountEmail"></div></div><button class="secondary" id="logout">Keluar</button></div>
 
+  
+//kode menu "tampilkan"
 <div id="profileManager" class="card hidden">
-  <h2>Profil Anak</h2>
-  <label>Pilih anak yang akan belajar</label>
+  <h2>👋 Siapa yang akan belajar hari ini?</h2>
+  <p class="muted">Pilih profil anak untuk melihat perjalanan belajarnya.</p>
+
+  <label>Pilih profil anak</label>
   <select id="profileSelect"></select>
-  <button id="addChildBtn" class="secondary" style="margin-top:12px">
-    + Tambah Anak
-  </button>
+
+  <div class="row" style="margin-top:14px">
+    <button id="showProfileBtn">Tampilkan</button>
+    <button id="addChildBtn" class="secondary">+ Tambah Anak</button>
+  </div>
 </div>
 
 <div id="profileSetup" class="card hidden">
@@ -31,13 +37,132 @@
   <button id="cancelProfile" class="secondary" style="margin-top:12px">Batal</button>
   <p id="profileMsg" class="muted"></p>
 </div>
+
+//pemisahan menu belajar 
 <div id="mainApp" class="hidden">
-<div class="grid" id="dashboard"><div class="card"><div class="muted">Lembar lulus</div><div class="stat" id="passedCount">0/100</div><div class="progress"><i id="progressBar"></i></div></div><div class="card"><div class="muted">Rata-rata nilai terbaik</div><div class="stat" id="averageScore">—</div><div class="muted">Dari lembar yang sudah dikerjakan</div></div><div class="card"><div class="muted">Target kelulusan</div><div class="stat">36/40</div><div class="muted">Minimal 90% benar</div></div></div>
-<div class="tabs no-print"><button class="active" data-tab="practice">Mulai belajar</button><button data-tab="history">Riwayat belajar</button><button data-tab="guide">Panduan orang tua</button></div>
-<section id="practice" class="card"><div class="row"><div><h2 style="margin-bottom:4px">Lembar latihan</h2><span class="muted">Kerjakan dengan teliti dan mandiri.</span></div><span class="pill" id="topicPill">Level 1</span></div><div class="grid no-print"><div><label>Pilih level</label><select id="level"></select></div><div><label>Pilih lembar</label><select id="sheet"></select></div></div><div class="row no-print" style="margin:12px 0"><button id="newSheet" class="secondary">Buat soal baru</button><button id="printBtn" class="secondary">Cetak lembar</button></div><div id="worksheet"><h3 id="sheetTitle">Level 1 · Lembar 1</h3><p class="muted" id="sheetDesc"></p><div id="questions"></div></div><div class="no-print" style="margin-top:16px"><button id="checkBtn">Periksa jawaban</button><p id="result" role="status"></p><button id="retryBtn" class="secondary hidden">Latihan ulang dengan soal baru</button></div></section>
-<section id="history" class="card hidden"><h2>Riwayat belajar</h2><div id="historyList" class="muted">Belum ada latihan tersimpan.</div></section>
-<section id="guide" class="card hidden"><h2>Panduan orang tua</h2><ul><li>Mulai dari level yang sesuai kemampuan anak.</li><li>Target satu lembar per sesi; utamakan ketelitian, bukan kecepatan.</li><li>Anak dinyatakan lulus jika memperoleh minimal 36 jawaban benar dari 40 soal.</li><li>Jika belum lulus, ulangi latihan dan beri pendampingan pada jenis soal yang sulit.</li><li>Berikan apresiasi pada usaha dan kemajuan anak.</li></ul><div class="notice">Versi awal ini menyimpan nilai terbaik per lembar. Pemilihan level masih terbuka agar orang tua dapat menyesuaikan titik awal belajar.</div></section>
-</div></section><div class="footer">MATHGO! · Program belajar mandiri keluarga</div></div>
+
+  <!-- HALAMAN BERANDA BELAJAR -->
+  <section id="homePage">
+
+    <div class="grid" id="dashboard">
+      <div class="card">
+        <div class="muted">Lembar lulus</div>
+        <div class="stat" id="passedCount">0/100</div>
+        <div class="progress"><i id="progressBar"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="muted">Rata-rata nilai terbaik</div>
+        <div class="stat" id="averageScore">—</div>
+        <div class="muted">Dari lembar yang sudah dikerjakan</div>
+      </div>
+
+      <div class="card">
+        <div class="muted">Target kelulusan</div>
+        <div class="stat">36/40</div>
+        <div class="muted">Minimal 90% benar</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Selamat belajar! 🌟</h2>
+      <p class="muted">
+        Sedikit demi sedikit, lama-lama menjadi hebat!
+      </p>
+      <button id="startLearningBtn">Mulai Belajar →</button>
+      <button id="changeProfileHome" class="secondary">
+        Ganti Profil
+      </button>
+    </div>
+
+    <div class="tabs no-print">
+      <button class="active" data-home-tab="homeDashboard">Beranda</button>
+      <button data-home-tab="history">Riwayat Belajar</button>
+      <button data-home-tab="guide">Panduan Orang Tua</button>
+    </div>
+
+    <section id="homeDashboard" class="card">
+      <h2>Yuk, lanjutkan latihanmu!</h2>
+      <p class="muted">
+        Pilih Mulai Belajar untuk mengerjakan lembar matematika.
+      </p>
+    </section>
+
+    <section id="history" class="card hidden">
+      <h2>Riwayat belajar</h2>
+      <div id="historyList" class="muted">
+        Belum ada latihan tersimpan.
+      </div>
+    </section>
+
+    <section id="guide" class="card hidden">
+      <h2>Panduan orang tua</h2>
+      <ul>
+        <li>Mulai dari level yang sesuai kemampuan anak.</li>
+        <li>Target satu lembar per sesi; utamakan ketelitian, bukan kecepatan.</li>
+        <li>Anak dinyatakan lulus jika memperoleh minimal 36 jawaban benar dari 40 soal.</li>
+        <li>Jika belum lulus, ulangi latihan dan beri pendampingan pada jenis soal yang sulit.</li>
+        <li>Berikan apresiasi pada usaha dan kemajuan anak.</li>
+      </ul>
+      <div class="notice">
+        Progres belajar disimpan berdasarkan profil masing-masing anak.
+      </div>
+    </section>
+
+  </section>
+
+  <!-- HALAMAN LEMBAR LATIHAN -->
+  <section id="lessonPage" class="hidden">
+
+    <div class="row no-print" style="margin-bottom:14px">
+      <button id="homeBtn" class="secondary">🏠 Beranda</button>
+      <button id="changeProfileLesson" class="secondary">Ganti Profil</button>
+    </div>
+
+    <section id="practice" class="card">
+      <div class="row">
+        <div>
+          <h2 style="margin-bottom:4px">Lembar latihan</h2>
+          <span class="muted">Kerjakan dengan teliti dan mandiri.</span>
+        </div>
+        <span class="pill" id="topicPill">Level 1</span>
+      </div>
+
+      <div class="grid no-print">
+        <div>
+          <label>Pilih level</label>
+          <select id="level"></select>
+        </div>
+        <div>
+          <label>Pilih lembar</label>
+          <select id="sheet"></select>
+        </div>
+      </div>
+
+      <div class="row no-print" style="margin:12px 0">
+        <button id="newSheet" class="secondary">Buat soal baru</button>
+        <button id="printBtn" class="secondary">Cetak lembar</button>
+      </div>
+
+      <div id="worksheet">
+        <h3 id="sheetTitle">Level 1 · Lembar 1</h3>
+        <p class="muted" id="sheetDesc"></p>
+        <div id="questions"></div>
+      </div>
+
+      <div class="no-print" style="margin-top:16px">
+        <button id="checkBtn">Periksa jawaban</button>
+        <p id="result" role="status"></p>
+        <button id="retryBtn" class="secondary hidden">
+          Latihan ulang dengan soal baru
+        </button>
+      </div>
+    </section>
+
+  </section>
+
+</div>
+</section><div class="footer">MATHGO! · Program belajar mandiri keluarga</div></div>
 <script>
 // Isi dua nilai ini setelah membuat project Supabase. Jangan pernah memasukkan service_role key di sini.
 const SUPABASE_URL='https://ompbokhwjxnunzbyqsso.supabase.co';
@@ -66,6 +191,8 @@ $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEac
 async function refresh(){if(!user)return;const {data}=await db.from('worksheet_progress').select('*').eq('student_id',profile.id).order('level').order('sheet');const rows=data||[],passed=rows.filter(x=>x.passed).length;const avg=rows.length?Math.round(rows.reduce((s,x)=>s+x.score,0)/rows.length):null;$('passedCount').textContent=passed+'/100';$('progressBar').style.width=passed+'%';$('averageScore').textContent=avg===null?'—':avg+'/40';$('historyList').innerHTML=rows.length?rows.map(x=>`<p>Level ${x.level}, Lembar ${x.sheet}: <b>${x.score}/40</b> · ${x.passed?'Lulus':'Belum lulus'}</p>`).join(''):'Belum ada latihan tersimpan.';}
 
 
+//mengatur cara memilih profil anak
+
 async function loadProfile(selectedId=null){
   const {data,error}=await db
     .from('student_profiles')
@@ -75,6 +202,7 @@ async function loadProfile(selectedId=null){
 
   if(error){
     $('profileSetup').classList.remove('hidden');
+    $('profileManager').classList.add('hidden');
     $('mainApp').classList.add('hidden');
     msg('profileMsg','Gagal memuat profil: '+error.message);
     return;
@@ -82,10 +210,11 @@ async function loadProfile(selectedId=null){
 
   profiles=data||[];
 
+  $('mainApp').classList.add('hidden');
+
   if(profiles.length===0){
     $('profileManager').classList.add('hidden');
     $('profileSetup').classList.remove('hidden');
-    $('mainApp').classList.add('hidden');
     return;
   }
 
@@ -99,33 +228,49 @@ async function loadProfile(selectedId=null){
     select.add(new Option(p.nickname,p.id));
   });
 
-  const chosen=profiles.find(p=>p.id===selectedId);
-  profile=chosen||profiles[0];
+  profile=profiles.find(p=>p.id===selectedId)||profiles[0];
   select.value=profile.id;
 
-  $('mainApp').classList.remove('hidden');
   $('welcome').textContent='Halo, '+profile.nickname+'! 🌟';
-
-  await refresh();
 }
 
-$('profileSelect').onchange=async()=>{
+// Memilih anak belum langsung membuka halaman belajar
+$('profileSelect').onchange=()=>{
   profile=profiles.find(p=>p.id===$('profileSelect').value);
+  if(profile){
+    $('welcome').textContent='Halo, '+profile.nickname+'! 🌟';
+  }
+};
+
+// Tombol TAMPILKAN
+$('showProfileBtn').onclick=async()=>{
   if(!profile)return;
-  $('welcome').textContent='Halo, '+profile.nickname+'! 🌟';
+
+  $('profileManager').classList.add('hidden');
+  $('mainApp').classList.remove('hidden');
+  $('homePage').classList.remove('hidden');
+  $('lessonPage').classList.add('hidden');
+
   await refresh();
 };
 
+// Tambah anak
 $('addChildBtn').onclick=()=>{
   $('childName').value='';
   msg('profileMsg','');
+  $('profileManager').classList.add('hidden');
   $('profileSetup').classList.remove('hidden');
 };
 
+// Batal tambah anak
 $('cancelProfile').onclick=()=>{
-  $('profileSetup').classList.add('hidden');
+  if(profiles.length>0){
+    $('profileSetup').classList.add('hidden');
+    $('profileManager').classList.remove('hidden');
+  }
 };
 
+// Simpan profil anak
 $('saveProfile').onclick=async()=>{
   const nickname=$('childName').value.trim();
 
@@ -148,10 +293,48 @@ $('saveProfile').onclick=async()=>{
   await loadProfile(data.id);
 };
 
+// Tombol MULAI BELAJAR
+$('startLearningBtn').onclick=()=>{
+  $('homePage').classList.add('hidden');
+  $('lessonPage').classList.remove('hidden');
+  render();
+  window.scrollTo(0,0);
+};
+
+// Tombol BERANDA dari halaman soal
+$('homeBtn').onclick=()=>{
+  $('lessonPage').classList.add('hidden');
+  $('homePage').classList.remove('hidden');
+  window.scrollTo(0,0);
+};
+
+// Kembali ke pemilihan profil
+function showProfileSelection(){
+  $('mainApp').classList.add('hidden');
+  $('profileManager').classList.remove('hidden');
+  $('profileSelect').value=profile.id;
+  window.scrollTo(0,0);
+}
+
+$('changeProfileHome').onclick=showProfileSelection;
+$('changeProfileLesson').onclick=showProfileSelection;
+
+// Menu tab di beranda
+document.querySelectorAll('[data-home-tab]').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('[data-home-tab]').forEach(x=>{
+      x.classList.toggle('active',x===b);
+    });
+
+    ['homeDashboard','history','guide'].forEach(id=>{
+      $(id).classList.toggle('hidden',id!==b.dataset.homeTab);
+    });
+  };
+});
  
  async function showSession(session){user=session?.user||null;$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user){$('accountEmail').textContent=user.email||'';await loadProfile();}}
 if(!configured){msg('authMsg','Website siap dikonfigurasi. Hubungkan project Supabase terlebih dahulu dengan mengisi URL dan anon public key pada file index.html.');$('signup').disabled=true;$('login').disabled=true;}else{db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_e,s)=>showSession(s));}
 $('signup').onclick=async()=>{if(!configured)return;const email=$('email').value.trim(),password=$('password').value;if(password.length<6){msg('authMsg','Kata sandi minimal 6 karakter.');return;}const {error}=await db.auth.signUp({email,password});msg('authMsg',error?error.message:'Pendaftaran berhasil. Periksa email jika konfirmasi diminta.');};
 $('login').onclick=async()=>{if(!configured)return;const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});msg('authMsg',error?error.message:'Berhasil masuk.');};$('logout').onclick=async()=>{await db.auth.signOut();};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['practice','history','guide'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));});render();
+render();
 </script></body></html>
