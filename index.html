@@ -169,7 +169,70 @@ const SUPABASE_URL='https://ompbokhwjxnunzbyqsso.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_UHf7E96lDuFQrvP9D4E5LA_5_RM8pHh';
 const configured=SUPABASE_URL.startsWith('https://')&&!SUPABASE_PUBLISHABLE_KEY.includes('GANTI_');
 const db=configured?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
-const $=id=>document.getElementById(id);let user=null,profile=null,profiles=[],currentQuestions=[],attempt=0;
+  
+const $=id=>document.getElementById(id);
+let user=null,profile=null,profiles=[],currentQuestions=[],attempt=0;
+let activeSession=null;
+
+const SESSION_DURATION = 3 * 60 * 60 * 1000;
+
+function getSessionKey(level, sheet) {
+  if (!profile) return null;
+  return `mathgo_session_${profile.id}_${level}_${sheet}`;
+}
+
+function saveSession() {
+  if (!profile || !activeSession) return;
+
+  const level = +$('level').value;
+  const sheet = +$('sheet').value;
+  const key = getSessionKey(level, sheet);
+
+  if (!key) return;
+
+  activeSession.level = level;
+  activeSession.sheet = sheet;
+  activeSession.questions = currentQuestions;
+  activeSession.lastActivity = Date.now();
+
+  activeSession.answers = currentQuestions.map((q, i) => {
+    const input = $('ans' + i);
+    return input ? input.value : '';
+  });
+
+  localStorage.setItem(key, JSON.stringify(activeSession));
+}
+
+function loadSession(level, sheet) {
+  const key = getSessionKey(level, sheet);
+  if (!key) return null;
+
+  const saved = localStorage.getItem(key);
+  if (!saved) return null;
+
+  try {
+    const session = JSON.parse(saved);
+
+    if (
+      !session.lastActivity ||
+      Date.now() - session.lastActivity > SESSION_DURATION
+    ) {
+      localStorage.removeItem(key);
+      return null;
+    }
+
+    return session;
+  } catch (error) {
+    localStorage.removeItem(key);
+    return null;
+  }
+}
+
+function deleteSession(level, sheet) {
+  const key = getSessionKey(level, sheet);
+  if (key) localStorage.removeItem(key);
+}
+  
 const topics=['Penjumlahan dasar','Pengurangan dasar','Penjumlahan dua angka','Pengurangan dua angka','Penjumlahan tiga angka','Pengurangan tiga angka','Perkalian 1–5','Perkalian 6–10','Pembagian dasar','Operasi hitung campuran'];
 for(let i=1;i<=10;i++)$('level').add(new Option('Level '+i+' — '+topics[i-1],i));for(let i=1;i<=10;i++)$('sheet').add(new Option('Lembar '+i,i));
 function msg(el,t){$(el).textContent=t}function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}
@@ -1370,12 +1433,88 @@ function makeQuestion(L,S,i){
   };
 }
 
-function render(){const L=+$('level').value,S=+$('sheet').value;attempt++;currentQuestions=Array.from({length:40},(_,i)=>makeQuestion(L,S,i+attempt*3));$('topicPill').textContent='Level '+L;$('sheetTitle').textContent=`Level ${L} · Lembar ${S}`;$('sheetDesc').textContent=topics[L-1]+' · 40 soal · Target lulus 36 benar';$('questions').innerHTML='';currentQuestions.forEach((q,i)=>{const d=document.createElement('div');d.className='question';const n=document.createElement('strong');n.textContent=(i+1)+'.  '+q.text;const inp=document.createElement('input');inp.type='number';inp.inputMode='numeric';inp.id='ans'+i;inp.setAttribute('aria-label','Jawaban soal '+(i+1));d.append(n,inp);$('questions').append(d)});msg('result','');$('retryBtn').classList.add('hidden');}
+
+function render() {
+  const L = +$('level').value;
+  const S = +$('sheet').value;
+
+  const saved = loadSession(L, S);
+
+  if (
+    saved &&
+    Array.isArray(saved.questions) &&
+    saved.questions.length === 40
+  ) {
+    // Pulihkan soal dan jawaban yang sebelumnya tersimpan
+    activeSession = saved;
+    currentQuestions = saved.questions;
+    attempt = saved.attempt || attempt;
+  } else {
+    // Buat sesi baru jika belum ada sesi atau sudah kedaluwarsa
+    attempt++;
+
+    currentQuestions = Array.from(
+      { length: 40 },
+      (_, i) => makeQuestion(L, S, i + attempt * 3)
+    );
+
+    activeSession = {
+      level: L,
+      sheet: S,
+      attempt: attempt,
+      questions: currentQuestions,
+      answers: Array(40).fill(''),
+      lastActivity: Date.now()
+    };
+  }
+
+  $('topicPill').textContent = 'Level ' + L;
+  $('sheetTitle').textContent = `Level ${L} · Lembar ${S}`;
+  $('sheetDesc').textContent =
+    topics[L - 1] + ' · 40 soal · Target lulus 36 benar';
+
+  $('questions').innerHTML = '';
+
+  currentQuestions.forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'question';
+
+    const n = document.createElement('strong');
+    n.textContent = (i + 1) + '.  ' + q.text;
+
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.inputMode = 'numeric';
+    inp.id = 'ans' + i;
+    inp.setAttribute('aria-label', 'Jawaban soal ' + (i + 1));
+
+    // Pulihkan jawaban sebelumnya
+    inp.value = activeSession.answers?.[i] ?? '';
+
+    // Simpan setiap kali jawaban berubah
+    inp.addEventListener('input', saveSession);
+
+    d.append(n, inp);
+    $('questions').append(d);
+  });
+
+  msg('result', '');
+  $('retryBtn').classList.add('hidden');
+
+  // Simpan sesi yang baru dibuat atau dipulihkan
+  saveSession();
+}
 $('sheet').onchange=render;$('level').onchange=()=>{render();};$('newSheet').onclick=render;$('printBtn').onclick=()=>window.print();$('retryBtn').onclick=render;
 $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEach((q,i)=>{let el=$('ans'+i),v=el.value.trim();if(v!==''){answered++;if(Number(v)===q.answer)correct++;}});let passed=correct>=36;msg('result',`Hasil: ${correct}/40 benar. ${passed?'Hebat! Lembar ini lulus. 🎉':'Ayo berlatih lagi. Target lulus 36 jawaban benar.'} (${answered}/40 terisi)`);$('retryBtn').classList.remove('hidden');if(user&&profile){const L=+$('level').value,S=+$('sheet').value;const {data:old}=await db.from('worksheet_progress').select('score').eq('student_id',profile.id).eq('level',L).eq('sheet',S).maybeSingle();const best=Math.max(correct,old?.score||0);const {error}=await db.from('worksheet_progress').upsert({user_id:user.id,student_id:profile.id,level:L,sheet:S,score:best,passed:best>=36,updated_at:new Date().toISOString()},{onConflict:'student_id,level,sheet'});if(error)msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);await refresh();}};
 async function refresh(){if(!user)return;const {data}=await db.from('worksheet_progress').select('*').eq('student_id',profile.id).order('level').order('sheet');const rows=data||[],passed=rows.filter(x=>x.passed).length;const avg=rows.length?Math.round(rows.reduce((s,x)=>s+x.score,0)/rows.length):null;$('passedCount').textContent=passed+'/100';$('progressBar').style.width=passed+'%';$('averageScore').textContent=avg===null?'—':avg+'/40';$('historyList').innerHTML=rows.length?rows.map(x=>`<p>Level ${x.level}, Lembar ${x.sheet}: <b>${x.score}/40</b> · ${x.passed?'Lulus':'Belum lulus'}</p>`).join(''):'Belum ada latihan tersimpan.';}
 
+window.addEventListener('pagehide', saveSession);
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    saveSession();
+  }
+});
 <!-- ###MENGATUR CARA MEMILIH PROFIL ANAK -->
 
 async function loadProfile(selectedId=null){
