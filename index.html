@@ -176,8 +176,12 @@
     Ke lembar selanjutnya
   </button>
 
-  <button id="retryBtn" class="secondary hidden">
+    <button id="retryBtn" class="secondary hidden">
     Buat soal baru
+  </button>
+
+  <button id="certificateBtn" class="secondary hidden">
+    Unduh Sertifikat Kelulusan
   </button>
 </div>
 
@@ -1540,7 +1544,10 @@ currentQuestions.forEach((q, i) => {
 
   msg('result', '');
   $('retryBtn').classList.add('hidden');
-  $('nextSheetBtn').classList.add('hidden');
+$('nextSheetBtn').classList.add('hidden');
+$('certificateBtn').classList.add('hidden');
+
+$('nextSheetBtn').textContent = 'Ke lembar selanjutnya';
 
   // Simpan sesi yang baru dibuat atau dipulihkan
   saveSession();
@@ -1552,22 +1559,72 @@ $('printBtn').onclick=()=>window.print();
 $('retryBtn').onclick=()=>render(true);
 
   
-$('nextSheetBtn').onclick=()=>{
+
+$('nextSheetBtn').onclick = async () => {
   const L = Number($('level').value);
   const S = Number($('sheet').value);
 
-  if (S < 10) {
-    $('sheet').value = String(S + 1);
-    render();
-  } else if (L < 10) {
+  if (!user || !profile) return;
+
+  const { data, error } = await db
+    .from('worksheet_progress')
+    .select('level, sheet, passed')
+    .eq('student_id', profile.id);
+
+  if (error) {
+    msg('result', 'Progres belum dapat diperiksa. Coba lagi.');
+    return;
+  }
+
+  const sudahLulus = new Set(
+    (data || [])
+      .filter(row => row.passed)
+      .map(row => `${row.level}-${row.sheet}`)
+  );
+
+  // Jika masih ada lembar yang belum lulus di level ini
+  if (S === 10) {
+    for (let sheet = 1; sheet <= 10; sheet++) {
+      if (!sudahLulus.has(`${L}-${sheet}`)) {
+        $('level').value = String(L);
+        $('sheet').value = String(sheet);
+        render();
+        return;
+      }
+    }
+
+    // Jika Level 10 sudah selesai, periksa seluruh program
+    if (L === 10) {
+      for (let level = 1; level <= 10; level++) {
+        for (let sheet = 1; sheet <= 10; sheet++) {
+          if (!sudahLulus.has(`${level}-${sheet}`)) {
+            $('level').value = String(level);
+            $('sheet').value = String(sheet);
+            render();
+            return;
+          }
+        }
+      }
+
+      msg('result', '🎉 Selamat! Seluruh program MATHGO! telah selesai.');
+      $('nextSheetBtn').classList.add('hidden');
+      $('retryBtn').classList.add('hidden');
+      $('certificateBtn').classList.remove('hidden');
+      return;
+    }
+
+    // Semua lembar level ini sudah lulus
     $('level').value = String(L + 1);
     $('sheet').value = '1';
     render();
-  } else {
-    msg('result', '🎉 Selamat! Kamu telah menyelesaikan seluruh program MATHGO!');
-    $('nextSheetBtn').classList.add('hidden');
+    return;
   }
+
+  // Lembar 1 sampai 9: lanjut berurutan
+  $('sheet').value = String(S + 1);
+  render();
 };
+
 
   
   $('checkBtn').onclick=async()=>{
@@ -1668,9 +1725,86 @@ if (passed) {
       msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);
     }
 
+    
     await refresh();
+
+    // Periksa kelulusan seluruh lembar
+    const { data: progressRows, error: progressError } = await db
+      .from('worksheet_progress')
+      .select('level, sheet, passed')
+      .eq('student_id', profile.id);
+
+    if (progressError) {
+      msg('result', 'Nilai tersimpan, tetapi progres belum dapat diperiksa.');
+      return;
+    }
+
+    const sudahLulus = new Set(
+      (progressRows || [])
+        .filter(row => row.passed)
+        .map(row => `${row.level}-${row.sheet}`)
+    );
+
+    const levelSelesai = Array.from(
+      { length: 10 },
+      (_, i) => sudahLulus.has(`${L}-${i + 1}`)
+    ).every(Boolean);
+
+    const programSelesai = Array.from(
+      { length: 100 },
+      (_, i) => {
+        const level = Math.floor(i / 10) + 1;
+        const sheet = (i % 10) + 1;
+        return sudahLulus.has(`${level}-${sheet}`);
+      }
+    ).every(Boolean);
+
+    if (L === 10 && S === 10 && programSelesai) {
+      msg(
+        'result',
+        '🎉 SELAMAT! Kamu telah menyelesaikan seluruh program MATHGO! Hebat, 4.000 soal berhasil dituntaskan!'
+      );
+
+      $('retryBtn').classList.add('hidden');
+      $('nextSheetBtn').classList.add('hidden');
+      $('certificateBtn').classList.remove('hidden');
+
+      
+} else if (L === 10 && S === 10 && !programSelesai) {
+  msg(
+    'result',
+    'Level 10 sudah selesai, tetapi masih ada lembar dari level sebelumnya yang belum lulus. Ayo tuntaskan semuanya!'
+  );
+
+  $('retryBtn').classList.add('hidden');
+  $('nextSheetBtn').textContent = 'Ke lembar yang belum lulus';
+  $('nextSheetBtn').classList.remove('hidden');
+
+
+      
+    } else if (S === 10 && levelSelesai) {
+      msg(
+        'result',
+        `🎉 SELAMAT! Kamu telah menyelesaikan seluruh lembar di Level ${L}. Sekarang kamu bisa melanjutkan ke level berikutnya!`
+      );
+
+      $('retryBtn').classList.add('hidden');
+      $('nextSheetBtn').textContent = 'Ke level selanjutnya';
+      $('nextSheetBtn').classList.remove('hidden');
+
+    } else if (S === 10 && !levelSelesai) {
+      msg(
+        'result',
+        `Lembar 10 sudah lulus, tetapi masih ada lembar lain di Level ${L} yang belum lulus. Ayo selesaikan semuanya secara berurutan!`
+      );
+
+      $('retryBtn').classList.add('hidden');
+      $('nextSheetBtn').textContent = 'Ke lembar yang belum lulus';
+      $('nextSheetBtn').classList.remove('hidden');
+    }
   }
 };
+
   
 async function refresh(){if(!user)return;const {data}=await db.from('worksheet_progress').select('*').eq('student_id',profile.id).order('level').order('sheet');const rows=data||[],passed=rows.filter(x=>x.passed).length;const avg=rows.length?Math.round(rows.reduce((s,x)=>s+x.score,0)/rows.length):null;$('passedCount').textContent=passed+'/100';$('progressBar').style.width=passed+'%';$('averageScore').textContent=avg===null?'—':avg+'/40';$('historyList').innerHTML=rows.length?rows.map(x=>`<p>Level ${x.level}, Lembar ${x.sheet}: <b>${x.score}/40</b> · ${x.passed?'Lulus':'Belum lulus'}</p>`).join(''):'Belum ada latihan tersimpan.';}
 
