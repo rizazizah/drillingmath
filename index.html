@@ -1434,11 +1434,11 @@ function makeQuestion(L,S,i){
 }
 
 
-function render() {
+function render(forceNew = false) {
   const L = +$('level').value;
   const S = +$('sheet').value;
 
-  const saved = loadSession(L, S);
+  const saved = forceNew ? null : loadSession(L, S);
 
   if (
     saved &&
@@ -1449,10 +1449,14 @@ function render() {
     activeSession = saved;
     currentQuestions = saved.questions;
     attempt = saved.attempt || attempt;
+  
   } else {
-    // Buat sesi baru jika belum ada sesi atau sudah kedaluwarsa
-    attempt++;
+    // Hapus sesi lama jika membuat soal baru
+    deleteSession(L, S);
 
+    // Buat sesi baru
+    attempt++;
+    
     currentQuestions = Array.from(
       { length: 40 },
       (_, i) => makeQuestion(L, S, i + attempt * 3)
@@ -1504,8 +1508,13 @@ function render() {
   // Simpan sesi yang baru dibuat atau dipulihkan
   saveSession();
 }
-$('sheet').onchange=render;$('level').onchange=()=>{render();};$('newSheet').onclick=render;$('printBtn').onclick=()=>window.print();$('retryBtn').onclick=render;
-$('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEach((q,i)=>{let el=$('ans'+i),v=el.value.trim();if(v!==''){answered++;if(Number(v)===q.answer)correct++;}});let passed=correct>=36;msg('result',`Hasil: ${correct}/40 benar. ${passed?'Hebat! Lembar ini lulus. 🎉':'Ayo berlatih lagi. Target lulus 36 jawaban benar.'} (${answered}/40 terisi)`);$('retryBtn').classList.remove('hidden');if(user&&profile){const L=+$('level').value,S=+$('sheet').value;const {data:old}=await db.from('worksheet_progress').select('score').eq('student_id',profile.id).eq('level',L).eq('sheet',S).maybeSingle();const best=Math.max(correct,old?.score||0);const {error}=await db.from('worksheet_progress').upsert({user_id:user.id,student_id:profile.id,level:L,sheet:S,score:best,passed:best>=36,updated_at:new Date().toISOString()},{onConflict:'student_id,level,sheet'});if(error)msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);await refresh();}};
+$('sheet').onchange=render;
+$('level').onchange=()=>{render();};
+$('newSheet').onclick=()=>render(true);
+$('printBtn').onclick=()=>window.print();
+$('retryBtn').onclick=()=>render(true);
+  
+  $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEach((q,i)=>{let el=$('ans'+i),v=el.value.trim();if(v!==''){answered++;if(Number(v)===q.answer)correct++;}});let passed=correct>=36;msg('result',`Hasil: ${correct}/40 benar. ${passed?'Hebat! Lembar ini lulus. 🎉':'Ayo berlatih lagi. Target lulus 36 jawaban benar.'} (${answered}/40 terisi)`);$('retryBtn').classList.remove('hidden');if(user&&profile){const L=+$('level').value,S=+$('sheet').value;const {data:old}=await db.from('worksheet_progress').select('score').eq('student_id',profile.id).eq('level',L).eq('sheet',S).maybeSingle();const best=Math.max(correct,old?.score||0);const {error}=await db.from('worksheet_progress').upsert({user_id:user.id,student_id:profile.id,level:L,sheet:S,score:best,passed:best>=36,updated_at:new Date().toISOString()},{onConflict:'student_id,level,sheet'});if(error)msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);await refresh();}};
 async function refresh(){if(!user)return;const {data}=await db.from('worksheet_progress').select('*').eq('student_id',profile.id).order('level').order('sheet');const rows=data||[],passed=rows.filter(x=>x.passed).length;const avg=rows.length?Math.round(rows.reduce((s,x)=>s+x.score,0)/rows.length):null;$('passedCount').textContent=passed+'/100';$('progressBar').style.width=passed+'%';$('averageScore').textContent=avg===null?'—':avg+'/40';$('historyList').innerHTML=rows.length?rows.map(x=>`<p>Level ${x.level}, Lembar ${x.sheet}: <b>${x.score}/40</b> · ${x.passed?'Lulus':'Belum lulus'}</p>`).join(''):'Belum ada latihan tersimpan.';}
 
 window.addEventListener('pagehide', () => {
