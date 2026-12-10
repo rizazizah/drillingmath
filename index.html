@@ -167,13 +167,20 @@
         <div id="questions"></div>
       </div>
 
-      <div class="no-print" style="margin-top:16px">
-        <button id="checkBtn">Periksa jawaban</button>
-        <p id="result" role="status"></p>
-        <button id="retryBtn" class="secondary hidden">
-          Latihan ulang dengan soal baru
-        </button>
-      </div>
+      
+<div class="no-print" style="margin-top:16px">
+  <button id="checkBtn">Periksa jawaban</button>
+  <p id="result" role="status"></p>
+
+  <button id="nextSheetBtn" class="secondary hidden">
+    Ke lembar selanjutnya
+  </button>
+
+  <button id="retryBtn" class="secondary hidden">
+    Buat soal baru
+  </button>
+</div>
+
     </section>
 
   </section>
@@ -1533,6 +1540,7 @@ currentQuestions.forEach((q, i) => {
 
   msg('result', '');
   $('retryBtn').classList.add('hidden');
+  $('nextSheetBtn').classList.add('hidden');
 
   // Simpan sesi yang baru dibuat atau dipulihkan
   saveSession();
@@ -1542,6 +1550,25 @@ $('level').onchange=()=>{render();};
 $('newSheet').onclick=()=>render(true);
 $('printBtn').onclick=()=>window.print();
 $('retryBtn').onclick=()=>render(true);
+
+  
+$('nextSheetBtn').onclick=()=>{
+  const L = Number($('level').value);
+  const S = Number($('sheet').value);
+
+  if (S < 10) {
+    $('sheet').value = String(S + 1);
+    render();
+  } else if (L < 10) {
+    $('level').value = String(L + 1);
+    $('sheet').value = '1';
+    render();
+  } else {
+    msg('result', '🎉 Selamat! Kamu telah menyelesaikan seluruh program MATHGO!');
+    $('nextSheetBtn').classList.add('hidden');
+  }
+};
+
   
   $('checkBtn').onclick=async()=>{
 
@@ -1582,18 +1609,34 @@ currentQuestions.forEach((q, i) => {
     deleteSession(L,S);
   }
 
-  const passed=correct>=36;
 
+const passed = correct >= 36;
+
+if (correct === 40) {
   msg(
     'result',
-    `Hasil: ${correct}/40 benar. ${
-      passed
-        ? 'Hebat! Lembar ini lulus. 🎉'
-        : 'Ayo berlatih lagi. Target lulus 36 jawaban benar.'
-    } (${answered}/40 terisi)`
+    `LULUS! ${correct}/40 benar. Hebat! Kamu berhasil menyelesaikan lembar ini dengan nilai sempurna!`
   );
+} else if (passed) {
+  msg(
+    'result',
+    `LULUS! ${correct}/40 benar. Kamu berhasil menyelesaikan target nilai. Lebih sering berlatih untuk lebih baik lagi.`
+  );
+} else {
+  msg(
+    'result',
+    `BELUM LULUS. ${correct}/40 benar. Tetap semangat berlatih! Target lulus 36 jawaban benar.`
+  );
+}
 
-  $('retryBtn').classList.remove('hidden');
+$('retryBtn').classList.remove('hidden');
+
+if (passed) {
+  $('nextSheetBtn').classList.remove('hidden');
+} else {
+  $('nextSheetBtn').classList.add('hidden');
+}
+
 
   if(user&&profile){
 
