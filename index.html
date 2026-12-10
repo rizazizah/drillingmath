@@ -1508,14 +1508,99 @@ $('sheet').onchange=render;$('level').onchange=()=>{render();};$('newSheet').onc
 $('checkBtn').onclick=async()=>{let correct=0,answered=0;currentQuestions.forEach((q,i)=>{let el=$('ans'+i),v=el.value.trim();if(v!==''){answered++;if(Number(v)===q.answer)correct++;}});let passed=correct>=36;msg('result',`Hasil: ${correct}/40 benar. ${passed?'Hebat! Lembar ini lulus. 🎉':'Ayo berlatih lagi. Target lulus 36 jawaban benar.'} (${answered}/40 terisi)`);$('retryBtn').classList.remove('hidden');if(user&&profile){const L=+$('level').value,S=+$('sheet').value;const {data:old}=await db.from('worksheet_progress').select('score').eq('student_id',profile.id).eq('level',L).eq('sheet',S).maybeSingle();const best=Math.max(correct,old?.score||0);const {error}=await db.from('worksheet_progress').upsert({user_id:user.id,student_id:profile.id,level:L,sheet:S,score:best,passed:best>=36,updated_at:new Date().toISOString()},{onConflict:'student_id,level,sheet'});if(error)msg('result',`Nilai ${correct}/40. Gagal menyimpan progres: ${error.message}`);await refresh();}};
 async function refresh(){if(!user)return;const {data}=await db.from('worksheet_progress').select('*').eq('student_id',profile.id).order('level').order('sheet');const rows=data||[],passed=rows.filter(x=>x.passed).length;const avg=rows.length?Math.round(rows.reduce((s,x)=>s+x.score,0)/rows.length):null;$('passedCount').textContent=passed+'/100';$('progressBar').style.width=passed+'%';$('averageScore').textContent=avg===null?'—':avg+'/40';$('historyList').innerHTML=rows.length?rows.map(x=>`<p>Level ${x.level}, Lembar ${x.sheet}: <b>${x.score}/40</b> · ${x.passed?'Lulus':'Belum lulus'}</p>`).join(''):'Belum ada latihan tersimpan.';}
 
-window.addEventListener('pagehide', saveSession);
+window.addEventListener('pagehide', () => {
+  saveSession();
+  saveAppState();
+});
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {
     saveSession();
+    saveAppState();
   }
 });
-<!-- ###MENGATUR CARA MEMILIH PROFIL ANAK -->
+
+  
+const APP_STATE_KEY = 'mathgo_app_state';
+let initializedUserId = null;
+
+function saveAppState() {
+  if (!user || !profile) return;
+
+  let page = 'home';
+
+  if (!$('profileManager').classList.contains('hidden')) {
+    page = 'profile';
+  } else if (!$('mainApp').classList.contains('hidden')) {
+    page = $('lessonPage').classList.contains('hidden')
+      ? 'home'
+      : 'lesson';
+  }
+
+  const activeTab = document.querySelector('[data-home-tab].active');
+
+  const state = {
+    userId: user.id,
+    profileId: profile.id,
+    page,
+    level: $('level').value,
+    sheet: $('sheet').value,
+    homeTab: activeTab?.dataset.homeTab || 'homeDashboard',
+    lastActivity: Date.now()
+  };
+
+  localStorage.setItem(APP_STATE_KEY, JSON.stringify(state));
+}
+
+function loadAppState() {
+  try {
+    const state = JSON.parse(localStorage.getItem(APP_STATE_KEY));
+
+    if (
+      !state ||
+      state.userId !== user?.id ||
+      !state.lastActivity ||
+      Date.now() - state.lastActivity > SESSION_DURATION
+    ) {
+      localStorage.removeItem(APP_STATE_KEY);
+      return null;
+    }
+
+    return state;
+  } catch (error) {
+    localStorage.removeItem(APP_STATE_KEY);
+    return null;
+  }
+}
+
+function restoreAppState(state) {
+  if (!state || !profile || state.profileId !== profile.id) return;
+
+  $('profileManager').classList.add('hidden');
+  $('profileSetup').classList.add('hidden');
+  $('mainApp').classList.remove('hidden');
+
+  $('homePage').classList.toggle('hidden', state.page === 'lesson');
+  $('lessonPage').classList.toggle('hidden', state.page !== 'lesson');
+
+  $('level').value = state.level || '1';
+  $('sheet').value = state.sheet || '1';
+
+  document.querySelectorAll('[data-home-tab]').forEach(b => {
+    b.classList.toggle('active', b.dataset.homeTab === state.homeTab);
+  });
+
+  ['homeDashboard', 'history', 'guide'].forEach(id => {
+    $(id).classList.toggle('hidden', id !== state.homeTab);
+  });
+
+  if (state.page === 'lesson') {
+    render();
+  }
+}
+
+  
+  <!-- ###MENGATUR CARA MEMILIH PROFIL ANAK -->
 
 async function loadProfile(selectedId=null){
   const {data,error}=await db
@@ -1576,6 +1661,7 @@ $('showProfileBtn').onclick=async()=>{
   $('lessonPage').classList.add('hidden');
 
   await refresh();
+  saveAppState();
 };
 
 // Tambah anak
@@ -1622,6 +1708,7 @@ $('startLearningBtn').onclick=()=>{
   $('homePage').classList.add('hidden');
   $('lessonPage').classList.remove('hidden');
   render();
+  saveAppState();
   window.scrollTo(0,0);
 };
 
@@ -1629,6 +1716,7 @@ $('startLearningBtn').onclick=()=>{
 $('homeBtn').onclick=()=>{
   $('lessonPage').classList.add('hidden');
   $('homePage').classList.remove('hidden');
+  saveAppState();
   window.scrollTo(0,0);
 };
 
@@ -1656,7 +1744,33 @@ document.querySelectorAll('[data-home-tab]').forEach(b=>{
   };
 });
  
- async function showSession(session){user=session?.user||null;$('auth').classList.toggle('hidden',!!user);$('app').classList.toggle('hidden',!user);if(user){$('accountEmail').textContent=user.email||'';await loadProfile();}}
+ 
+async function showSession(session) {
+  user = session?.user || null;
+
+  $('auth').classList.toggle('hidden', !!user);
+  $('app').classList.toggle('hidden', !user);
+
+  if (!user) {
+    initializedUserId = null;
+    return;
+  }
+
+  $('accountEmail').textContent = user.email || '';
+
+  // Jangan memuat ulang profil setiap token diperbarui
+  if (initializedUserId === user.id) return;
+
+  initializedUserId = user.id;
+
+  const savedState = loadAppState();
+
+  await loadProfile(savedState?.profileId);
+
+  if (savedState && profile?.id === savedState.profileId) {
+    restoreAppState(savedState);
+  }
+}
 if(!configured){msg('authMsg','Website siap dikonfigurasi. Hubungkan project Supabase terlebih dahulu dengan mengisi URL dan anon public key pada file index.html.');$('signup').disabled=true;$('login').disabled=true;}else{db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_e,s)=>showSession(s));}
 $('signup').onclick=async()=>{if(!configured)return;const email=$('email').value.trim(),password=$('password').value;if(password.length<6){msg('authMsg','Kata sandi minimal 6 karakter.');return;}const {error}=await db.auth.signUp({email,password});msg('authMsg',error?error.message:'Pendaftaran berhasil. Periksa email jika konfirmasi diminta.');};
 $('login').onclick=async()=>{if(!configured)return;const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});msg('authMsg',error?error.message:'Berhasil masuk.');};$('logout').onclick=async()=>{await db.auth.signOut();};
