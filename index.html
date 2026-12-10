@@ -1762,24 +1762,24 @@ async function showSession(session) {
 
   if (!user) {
     initializedUserId = null;
+    localStorage.removeItem(APP_STATE_KEY);
     return;
   }
 
   $('accountEmail').textContent = user.email || '';
 
-  // Jangan memuat ulang profil setiap token diperbarui
   if (initializedUserId === user.id) return;
 
   initializedUserId = user.id;
 
-  const savedState = loadAppState();
+  // Login baru selalu meminta pemilihan profil anak
+  await loadProfile();
 
-  await loadProfile(savedState?.profileId);
-
-  if (savedState && profile?.id === savedState.profileId) {
-    restoreAppState(savedState);
-  }
+  $('mainApp').classList.add('hidden');
+  $('profileManager').classList.remove('hidden');
 }
+
+  
 if(!configured){msg('authMsg','Website siap dikonfigurasi. Hubungkan project Supabase terlebih dahulu dengan mengisi URL dan anon public key pada file index.html.');$('signup').disabled=true;$('login').disabled=true;}else{db.auth.getSession().then(({data})=>showSession(data.session));db.auth.onAuthStateChange((_e,s)=>showSession(s));}
 $('signup').onclick=async()=>{if(!configured)return;const email=$('email').value.trim(),password=$('password').value;if(password.length<6){msg('authMsg','Kata sandi minimal 6 karakter.');return;}const {error}=await db.auth.signUp({email,password});msg('authMsg',error?error.message:'Pendaftaran berhasil. Periksa email jika konfirmasi diminta.');};
 $('login').onclick=async()=>{if(!configured)return;const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});msg('authMsg',error?error.message:'Berhasil masuk.');};$('logout').onclick=async()=>{await db.auth.signOut();};
