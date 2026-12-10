@@ -5,7 +5,24 @@
 <meta name="theme-color" content="#fff4df"><title>MATHGO! — Aku Hebat Berhitung!</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--cream:#fff8ec;--ink:#49331f;--orange:#f2a43a;--coral:#ef7967;--green:#6b9b72;--line:#eadcc8;--white:#fff;--soft:#fff0d8}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{border:0;border-radius:14px;padding:12px 16px;background:var(--orange);color:#38230d;font-weight:750;cursor:pointer}button.secondary{background:#f4e8d6}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.hero{background:linear-gradient(135deg,#ffedcc,#ffe2d7);border:1px solid #f3d7b5;border-radius:26px;padding:25px;margin:12px 0 18px}.hero h1{font-size:clamp(28px,5vw,46px);margin:4px 0}.tag{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#94612a}.muted{color:#806f5c}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 4px 16px #6c48200b}.card h2,.card h3{margin-top:0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#f4e8d6}.tabs button.active{background:var(--ink);color:white}.stat{font-size:30px;font-weight:850}.question{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #f1e8dc}.question strong{font-size:18px}.question input{text-align:center;font-weight:750}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#f8eddb;font-size:12px;font-weight:750}.good{color:#347746}.bad{color:#b64c3f}.notice{background:#fff2d9;border:1px solid #f1d5a7;border-radius:14px;padding:12px}.footer{text-align:center;color:#887967;font-size:12px;padding:25px}.progress{height:10px;background:#f1e8dc;border-radius:99px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--green);width:0} @media print{body{background:white}.no-print,#auth,#dashboard,#homeHeader,.footer{display:none!important}#worksheet{display:block!important;border:0;box-shadow:none}.question input{border:0;border-bottom:1px solid #555;border-radius:0}}
+:root{--cream:#fff8ec;--ink:#49331f;--orange:#f2a43a;--coral:#ef7967;--green:#6b9b72;--line:#eadcc8;--white:#fff;--soft:#fff0d8}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{border:0;border-radius:14px;padding:12px 16px;background:var(--orange);color:#38230d;font-weight:750;cursor:pointer}button.secondary{background:#f4e8d6}button:disabled{opacity:.45;cursor:not-allowed}.wrap{max-width:1050px;margin:auto;padding:18px}.hero{background:linear-gradient(135deg,#ffedcc,#ffe2d7);border:1px solid #f3d7b5;border-radius:26px;padding:25px;margin:12px 0 18px}.hero h1{font-size:clamp(28px,5vw,46px);margin:4px 0}.tag{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#94612a}.muted{color:#806f5c}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 4px 16px #6c48200b}.card h2,.card h3{margin-top:0}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fffdf9;color:var(--ink)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#f4e8d6}.tabs button.active{background:var(--ink);color:white}.stat{font-size:30px;font-weight:850}.question{display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #f1e8dc}.question strong{font-size:18px}.question input{text-align:center;font-weight:750}.answer-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-width:0;
+}
+.answer-wrap input{
+  flex:1;
+  min-width:0;
+}
+.answer-status{
+  font-size:12px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.answer-status.good{color:#347746}
+.answer-status.bad{color:#b64c3f}
+.answer-status.unanswered{color:#806f5c}.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#f8eddb;font-size:12px;font-weight:750}.good{color:#347746}.bad{color:#b64c3f}.notice{background:#fff2d9;border:1px solid #f1d5a7;border-radius:14px;padding:12px}.footer{text-align:center;color:#887967;font-size:12px;padding:25px}.progress{height:10px;background:#f1e8dc;border-radius:99px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--green);width:0} @media print{body{background:white}.no-print,#auth,#dashboard,#homeHeader,.footer{display:none!important}#worksheet{display:block!important;border:0;box-shadow:none}.question input{border:0;border-bottom:1px solid #555;border-radius:0}}
 </style></head>
 <body><div class="wrap">
 <header id="homeHeader" class="hero"><div class="tag">PROGRAM LATIHAN MATEMATIKA BERTAHAP</div><h1>MATHGO! 🌟</h1><div style="font-size:20px;font-weight:750">Aku Jago Berhitung!</div><p class="muted">Latihan sedikit demi sedikit. Semakin teliti, semakin percaya diri.</p><div class="row"><span class="pill">10 Level</span><span class="pill">100 Lembar</span><span class="pill">40 Soal per Lembar</span></div></header>
@@ -1484,28 +1501,35 @@ function render(forceNew = false) {
 
   $('questions').innerHTML = '';
 
-  currentQuestions.forEach((q, i) => {
-    const d = document.createElement('div');
-    d.className = 'question';
+  
+currentQuestions.forEach((q, i) => {
+  const d = document.createElement('div');
+  d.className = 'question';
 
-    const n = document.createElement('strong');
-    n.textContent = (i + 1) + '.  ' + q.text;
+  const n = document.createElement('strong');
+  n.textContent = (i + 1) + '.  ' + q.text;
 
-    const inp = document.createElement('input');
-    inp.type = 'number';
-    inp.inputMode = 'numeric';
-    inp.id = 'ans' + i;
-    inp.setAttribute('aria-label', 'Jawaban soal ' + (i + 1));
+  const inp = document.createElement('input');
+  inp.type = 'number';
+  inp.inputMode = 'numeric';
+  inp.id = 'ans' + i;
+  inp.setAttribute('aria-label', 'Jawaban soal ' + (i + 1));
 
-    // Pulihkan jawaban sebelumnya
-    inp.value = activeSession.answers?.[i] ?? '';
+  inp.value = activeSession.answers?.[i] ?? '';
+  inp.addEventListener('input', saveSession);
 
-    // Simpan setiap kali jawaban berubah
-    inp.addEventListener('input', saveSession);
+  const answerWrap = document.createElement('div');
+  answerWrap.className = 'answer-wrap';
 
-    d.append(n, inp);
-    $('questions').append(d);
-  });
+  const status = document.createElement('span');
+  status.id = 'status' + i;
+  status.className = 'answer-status';
+
+  answerWrap.append(inp, status);
+  d.append(n, answerWrap);
+  $('questions').append(d);
+});
+
 
   msg('result', '');
   $('retryBtn').classList.add('hidden');
@@ -1524,15 +1548,30 @@ $('retryBtn').onclick=()=>render(true);
   let correct=0;
   let answered=0;
 
-  currentQuestions.forEach((q,i)=>{
-    const el=$('ans'+i);
-    const v=el.value.trim();
+ 
+currentQuestions.forEach((q, i) => {
+  const el = $('ans' + i);
+  const status = $('status' + i);
+  const v = el.value.trim();
 
-    if(v!==''){
-      answered++;
-      if(Number(v)===q.answer) correct++;
+  status.className = 'answer-status';
+
+  if (v === '') {
+    status.textContent = '✗ Belum dijawab';
+    status.classList.add('unanswered');
+  } else {
+    answered++;
+
+    if (Number(v) === q.answer) {
+      correct++;
+      status.textContent = '✓ Benar';
+      status.classList.add('good');
+    } else {
+      status.textContent = '✗ Salah';
+      status.classList.add('bad');
     }
-  });
+  }
+});
 
   const L=+$('level').value;
   const S=+$('sheet').value;
